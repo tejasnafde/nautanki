@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
-import { Animated, Pressable, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Linking, Platform, Pressable, Text, View } from 'react-native';
+import { BRAND } from '../brand';
 import { buzz, sfx } from '../fx';
 import { useApp, type Route } from '../store';
 import { BACK, C, F } from '../theme';
@@ -54,9 +55,9 @@ export function Home() {
       <Rise style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
           <View style={{ alignSelf: 'flex-start', transform: [{ rotate: '-3deg' }] }}>
-            <Pop text={'Phone\nGhumao'} shadow={C.pink} d={3} style={{ fontFamily: F.shri, fontSize: 50 * k, lineHeight: 50 * k, color: C.gold }} />
+            <Pop text={BRAND.name} shadow={C.pink} d={4} style={{ fontFamily: F.shri, fontSize: 60 * k, lineHeight: 70 * k, color: C.gold }} />
           </View>
-          <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute, marginTop: 10 }}>One phone. Pass it around.</Text>
+          <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute, marginTop: 10 }}>One phone. Full drama.</Text>
         </View>
         <IconBtn name="set" label="Settings" bg={C.ink2} onPress={() => go('settings')} />
       </Rise>
@@ -96,10 +97,18 @@ export function Home() {
   );
 }
 
+/** A mail draft to the owner. A problem report lists the app and phone details in the draft, where the user can delete them. */
+function mailto(kind: 'Feedback' | 'Problem'): string {
+  const model = (Platform.constants as { Model?: string }).Model;
+  const details = kind === 'Problem' ? `\n\n---\nApp ${BRAND.version}\n${Platform.OS} ${Platform.Version}${model ? `\n${model}` : ''}` : '';
+  return `mailto:${BRAND.email}?subject=${encodeURIComponent(`[${BRAND.name}] ${kind}`)}&body=${encodeURIComponent(details)}`;
+}
+
 export function Settings() {
   const go = useApp((s) => s.go);
   const settings = useApp((s) => s.settings);
   const save = useApp((s) => s.save);
+  const [noMail, setNoMail] = useState(false);
   const row = { paddingHorizontal: 18, minHeight: 62, borderBottomWidth: 1.5, borderBottomColor: C.ink } as const;
   return (
     <Screen>
@@ -121,7 +130,16 @@ export function Settings() {
           Imposter: pass the phone so each player peeks. One player has no word. Talk, then vote.
         </Text>
       </Rise>
-      <Text style={{ marginTop: 'auto', textAlign: 'center', fontFamily: F.b6, fontSize: 13, color: 'rgba(255,244,220,0.4)' }}>Test build 0.1 · no account, no internet needed</Text>
+      <Rise i={3} style={{ marginTop: 16, borderRadius: 24, backgroundColor: C.ink2, overflow: 'hidden' }}>
+        {(['Feedback', 'Problem'] as const).map((kind) => (
+          <Pressable key={kind} accessibilityRole="button" onPress={() => { void Linking.openURL(mailto(kind)).catch(() => setNoMail(true)); }} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+            <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.cream }}>{kind === 'Feedback' ? 'Send feedback' : 'Report a problem'}</Text>
+            <Icon name="next" size={18} color={C.mute} />
+          </Pressable>
+        ))}
+        {noMail ? <Text selectable style={{ fontFamily: F.b6, fontSize: 14, lineHeight: 20, color: C.mute, padding: 18 }}>No mail app opened. Write to <Text style={{ color: C.gold, fontFamily: F.b8 }}>{BRAND.email}</Text></Text> : null}
+      </Rise>
+      <Text style={{ marginTop: 'auto', textAlign: 'center', fontFamily: F.b6, fontSize: 13, color: 'rgba(255,244,220,0.4)' }}>{BRAND.name} {BRAND.version} test build · no account, no internet needed</Text>
     </Screen>
   );
 }

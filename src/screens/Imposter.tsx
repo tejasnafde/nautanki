@@ -15,7 +15,7 @@ const NO_DEAL = { word: '', cat: '', imp: 0 };
 function deal(): void {
   const s = useApp.getState();
   const names = cleanNames(s.settings.names);
-  s.save({ names });
+  s.save(s.settings.tbOwn ? { names } : { names, tbPlayers: names.length });
   setIm({ deal: dealImposter(names.length, s.im.cat), turn: 0, pick: -1 });
 }
 

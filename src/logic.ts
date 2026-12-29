@@ -51,10 +51,21 @@ export const AD_EVERY = 2;
 export function adDue(rounds: number, adAt: number): boolean {
   return rounds > 0 && rounds % AD_EVERY === 0 && adAt !== rounds;
 }
-/** A 10-but session counts as one round once it has this many spins. */
-export const TENBUT_ROUND_SPINS = 5;
 
 // --- 10 but ---
+/** 10 but has no results screen: a round is one spin per player, and never fewer than this many spins. */
+export const TENBUT_MIN_SPINS = 5;
+export const TENBUT_MIN_PLAYERS = 2;
+export const TENBUT_MAX_PLAYERS = 20;
+export function spinsPerRound(players: number): number {
+  return Math.max(TENBUT_MIN_SPINS, players);
+}
+/** Counts one spin. `progress` is the spins so far in this round; the player count may change between spins. */
+export function countSpin(progress: number, players: number): { progress: number; round: boolean } {
+  const p = progress + 1;
+  return p >= spinsPerRound(players) ? { progress: 0, round: true } : { progress: p, round: false };
+}
+
 /** Delays between number changes while the spin slows down, in ms. scripts/gen-sfx.mjs uses the same numbers. */
 export function spinDelays(): number[] {
   const out: number[] = [];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DECKS, IMPOSTER_CATS } from './content/decks';
 import { BUTS, butLine, CHEERS } from './content/lines';
-import { adDue, buildWords, cleanNames, clock, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, SURPRISE, tiltStep } from './logic';
+import { adDue, buildWords, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
 
 // Small deterministic generator so failures repeat.
 function seeded(seed: number) {
@@ -92,6 +92,34 @@ describe('10 but', () => {
     for (let k = 0; k < 500; k++) seen.add(rand10(rnd));
     expect([...seen].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(rand10(() => 0.9999999)).toBe(10);
+  });
+  it('a round is one spin per player, at least five', () => {
+    expect(spinsPerRound(2)).toBe(5);
+    expect(spinsPerRound(5)).toBe(5);
+    expect(spinsPerRound(8)).toBe(8);
+    const rounds = (players: number, spins: number) => {
+      let progress = 0, n = 0;
+      for (let k = 0; k < spins; k++) { const r = countSpin(progress, players); progress = r.progress; if (r.round) n++; }
+      return n;
+    };
+    expect(rounds(3, 4)).toBe(0);
+    expect(rounds(3, 5)).toBe(1);
+    expect(rounds(8, 7)).toBe(0);
+    expect(rounds(8, 16)).toBe(2);
+  });
+  it('the player count can change halfway through a round', () => {
+    // 8 players, 5 spins in: not done. Three people leave: the next spin is the sixth, which is enough for 5.
+    let progress = 0;
+    for (let k = 0; k < 5; k++) progress = countSpin(progress, 8).progress;
+    expect(progress).toBe(5);
+    expect(countSpin(progress, 5)).toEqual({ progress: 0, round: true });
+    // 5 players, 4 spins in, then the group grows to 9: the round now needs 9 spins.
+    progress = 0;
+    for (let k = 0; k < 4; k++) progress = countSpin(progress, 5).progress;
+    expect(countSpin(progress, 9)).toEqual({ progress: 5, round: false });
+    for (let k = 0; k < 3; k++) progress = countSpin(progress, 9).progress;
+    expect(progress).toBe(7);
+    expect(countSpin(8, 9)).toEqual({ progress: 0, round: true });
   });
   it('they gets plural grammar', () => {
     expect(butLine("They're", BUTS[0]!)).toBe('...they clap when the plane lands.');

@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, BackHandler, Easing, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { BUTS, WHO, butLine, type Who } from '../content/lines';
 import { buzz, sfx, stopSfx } from '../fx';
-import { TENBUT_ROUND_SPINS, pickNoRepeat, rand10, spinDelays } from '../logic';
+import { TENBUT_MAX_PLAYERS, TENBUT_MIN_PLAYERS, countSpin, pickNoRepeat, rand10, spinDelays } from '../logic';
 import { endRound, useApp } from '../store';
 import { BACK, C, EXPO, F } from '../theme';
 import { IconBtn, Pop, RaysFull, Ring, Rise, Screen, Seg, mix, tween, useK, useLater } from '../ui';
@@ -13,6 +13,7 @@ const CONFETTI = [C.gold, C.cream, C.ink, C.green, C.blue];
 export function TenBut() {
   const out = useApp((s) => s.out);
   const who = useApp((s) => s.settings.who);
+  const players = useApp((s) => s.settings.tbPlayers);
   const save = useApp((s) => s.save);
   const { width } = useWindowDimensions();
   const k = useK();
@@ -24,7 +25,7 @@ export function TenBut() {
   const [but, setBut] = useState<[string, string] | null>(null);
   const [sub, setSub] = useState('Hold to spin');
   const [burst, setBurst] = useState(0);
-  const g = useRef({ spins: 0, busy: false }).current;
+  const g = useRef({ progress: 0, busy: false }).current;
 
   const ring = useRef(new Animated.Value(0)).current, roll = useRef(new Animated.Value(1)).current, land = useRef(new Animated.Value(1)).current;
   const jit = useRef(new Animated.Value(0)).current, card = useRef(new Animated.Value(1)).current, conf = useRef(new Animated.Value(0)).current;
@@ -32,8 +33,7 @@ export function TenBut() {
 
   const leave = useCallback(() => {
     stopSfx('spin');
-    // No results screen here: a session of five or more spins counts as one round for the ad rule.
-    if (g.spins >= TENBUT_ROUND_SPINS) endRound();
+    // No results screen here, so the ad rule is checked only now, on the way out, never between spins.
     out('home');
   }, [g, out]);
   useEffect(() => {
@@ -42,7 +42,11 @@ export function TenBut() {
   }, [leave]);
 
   const spin = () => {
-    g.busy = true; g.spins++;
+    g.busy = true;
+    // A round is one spin per player (at least five). It only counts rounds; nothing shows between spins.
+    const r = countSpin(g.progress, useApp.getState().settings.tbPlayers);
+    g.progress = r.progress;
+    if (r.round) endRound();
     setLanded(false); setBut(null); setSub('Spinning...');
     sfx('spin');
     let at = 0;
@@ -102,7 +106,19 @@ export function TenBut() {
         <Seg<Who> value={who} onChange={(v) => save({ who: v })} options={WHO.map((w) => ({ label: w, value: w }))} on={C.white} onText={C.pink} text={C.white} style={{ flex: 1, marginRight: 60 }} />
       </Rise>
 
-      <Rise i={1}><Text style={{ fontFamily: F.b8, fontSize: 38 * k, color: C.white, marginTop: 18 }}>{who} a</Text></Rise>
+      <Rise i={1} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 10, height: 36, paddingHorizontal: 6, borderRadius: 18, backgroundColor: C.shade }}>
+        {([-1, 1] as const).map((step) => {
+          const to = players + step, off = to < TENBUT_MIN_PLAYERS || to > TENBUT_MAX_PLAYERS;
+          const btn = (
+            <Pressable key={step} accessibilityRole="button" accessibilityLabel={step < 0 ? 'One player fewer' : 'One player more'} disabled={off} hitSlop={8} onPress={() => { buzz('select'); save({ tbPlayers: to, tbOwn: true }); }}
+              style={{ width: 32, height: 36, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.35 : 1 }}>
+              <Text style={{ fontFamily: F.b8, fontSize: 20, lineHeight: 24, color: C.white }}>{step < 0 ? '-' : '+'}</Text>
+            </Pressable>
+          );
+          return step < 0 ? [btn, <Text key="n" style={{ fontFamily: F.b8, fontSize: 14, color: C.white, minWidth: 84, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{players} playing</Text>] : btn;
+        })}
+      </Rise>
+      <Rise i={1}><Text style={{ fontFamily: F.b8, fontSize: 38 * k, color: C.white, marginTop: 8 }}>{who} a</Text></Rise>
       <Rise i={2} style={{ height: 250 * k, justifyContent: 'center' }}>
         <Animated.View style={{ transform: [{ scale: mix(land, 1.7, 1) }, { rotate: land.interpolate({ inputRange: [0, 1], outputRange: ['-9deg', '0deg'] }) }, { translateX: mix(jit, 0, 2) }, { translateY: mix(jit, 0, -3) }] }}>
           <Animated.View style={{ opacity: mix(roll, 0.25, 1), transform: [{ translateY: mix(roll, -90 * k, 0) }, { scaleY: mix(roll, 1.25, 1) }] }}>

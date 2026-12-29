@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Phone Ghumao - screens prototype</title>
+<title>Nautanki - screens prototype</title>
 <!-- Fonts: Anton, Shrikhand, Bricolage Grotesque (all SIL OFL, Google Fonts). The app bundles them; the prototype loads them from the network and falls back to system fonts offline. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -71,7 +71,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 
 /* ---------- home ---------- */
 #home{gap:0;padding-top:54px}
-.mark{font-size:52px;line-height:.86;color:var(--gold);text-shadow:3px 3px 0 var(--pink);rotate:-3deg;transform-origin:left}
+.mark{font-size:60px;line-height:1.05;color:var(--gold);text-shadow:3px 3px 0 var(--pink);rotate:-3deg;transform-origin:left}
 .tag{font-weight:700;font-size:15px;color:var(--mute);margin-top:12px}
 .games{flex:1;display:flex;flex-direction:column;gap:16px;margin-top:18px;min-height:0}
 .game{position:relative;flex:1;text-align:left;border-radius:28px;padding:16px 20px 18px;border:3px solid #000;box-shadow:6px 7px 0 #000;overflow:hidden;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;transition:scale .14s var(--expo),translate .14s var(--expo),box-shadow .14s var(--expo)}
@@ -205,7 +205,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 #tb .rays{width:900px;height:900px;left:50%;top:330px;margin:-450px;--ray:#ffffff1c;transition:opacity .3s,scale .6s var(--back)}
 #tb.landed .rays{--ray:#ffffff3a;scale:1.12}
 #tb .bar{width:100%;position:relative}
-#tb .seg{width:170px;margin:0 auto}
+#tb .seg{width:246px;margin:0 auto}
 #tb .seg button.sel{background:#fff;color:var(--pink)}
 .tb-line{position:relative;font-weight:800;font-size:38px;margin-top:22px;letter-spacing:-.01em}
 #tb-n{position:relative;font-size:270px;line-height:1;height:270px;margin-top:-10px;color:var(--gold);text-shadow:8px 8px 0 var(--ink);font-variant-numeric:tabular-nums}
@@ -338,7 +338,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 </svg>
 
 <aside id="panel">
-  <h2>Phone Ghumao</h2>
+  <h2>Nautanki</h2>
   <div>Screens prototype, version 1. Tap through the phone, or jump to a screen:</div>
   <nav id="nav"></nav>
   <div class="note" id="adinfo"></div>
@@ -351,7 +351,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 <!-- HOME -->
 <section class="s" id="home">
   <div class="bar in" style="align-items:flex-start">
-    <div style="flex:1"><h1 class="mark shri">Phone<br>Ghumao</h1><p class="tag">One phone. Pass it around.</p></div>
+    <div style="flex:1"><h1 class="mark shri">Nautanki</h1><p class="tag">One phone. Full drama.</p></div>
     <button class="ic" data-go="settings" aria-label="Settings" style="background:var(--ink2)"><svg class="i"><use href="#i-set"/></svg></button>
   </div>
   <div class="games">
@@ -435,7 +435,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 <section class="s" id="tb">
   <i class="rays"></i>
   <div class="bar in"><button class="ic" id="tb-back" aria-label="Back" style="position:absolute;left:0"><svg class="i"><use href="#i-back"/></svg></button>
-    <div class="seg" id="tb-who"><button class="sel">He's</button><button>She's</button></div></div>
+    <div class="seg" id="tb-who"><button class="sel">He's</button><button>She's</button><button>They're</button></div></div>
   <div class="tb-line in" style="--i:1"><span id="tb-s">He's</span> a</div>
   <div id="tb-n" class="shri in" style="--i:2">?</div>
   <div class="tb-but shri in" style="--i:3">but...</div>
@@ -541,7 +541,7 @@ const DECKS = {
   'Places': ['#ff7b7b', 'Taj Mahal','Goa','Mumbai local','Kerala backwaters','Leh Ladakh','Varanasi','Bangalore traffic','Railway station','Petrol pump','Cricket stadium','Eiffel Tower','Mount Everest'],
 };
 const IM_CATS = ['Surprise me', 'Food', 'Bollywood', 'Cricket', 'Places', 'Animals', 'Jobs'];
-const BUTS = ['claps when the plane lands.', 'puts ketchup on biryani.', 'replies "k" to long messages.', 'has 47 unheard voice notes.', 'talks through the whole movie.', 'double dips the pani puri.', 'never returns the tiffin box.', 'bargains at the mall.', 'sings louder than the shaadi DJ.', 'forwards every good morning message.', 'says "actually" before every sentence.', 'keeps the phone on full brightness in the cinema.'];
+const BUTS = [['claps when the plane lands', 'clap when the plane lands'], ['puts ketchup on biryani', 'put ketchup on biryani'], ['replies "k" to long messages', 'reply "k" to long messages'], ['has 47 unheard voice notes', 'have 47 unheard voice notes'], ['talks through the whole movie', 'talk through the whole movie'], ['double dips the pani puri', 'double dip the pani puri'], ['never returns the tiffin box', 'never return the tiffin box'], ['bargains at the mall', 'bargain at the mall'], ['sings louder than the shaadi DJ', 'sing louder than the shaadi DJ'], ['forwards every good morning message', 'forward every good morning message'], ['says "actually" before every sentence', 'say "actually" before every sentence'], ['honks at red lights', 'honk at red lights']];
 
 const S = { sound: true, buzz: true, secs: 60, rounds: 0, adAt: 0, first: true };
 let cur = '', timers = [];
@@ -758,7 +758,7 @@ $('#tb-hold').addEventListener('pointerdown', tbDown);
 ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('#tb-hold').addEventListener(ev, tbUp));
 $('#tb-hold').addEventListener('contextmenu', e => e.preventDefault());
 function tbAsk(show) {
-  $('#tb-card').innerHTML = show ? `<div id="tb-line2" class="flip">...${$('#tb-s').textContent === "He's" ? 'he' : 'she'} ${pick(BUTS)}</div>` : '<button id="tb-ask" class="press">Stuck? Give us a "but"</button>';
+  $('#tb-card').innerHTML = show ? `<div id="tb-line2" class="flip">...${{ "He's": 'he', "She's": 'she', "They're": 'they' }[$('#tb-s').textContent]} ${pick(BUTS)[$('#tb-s').textContent === "They're" ? 1 : 0]}.</div>` : '<button id="tb-ask" class="press">Stuck? Give us a "but"</button>';
   if (!show) $('#tb-ask').onclick = () => { tbAsk(true); beep(520, 80, 'triangle'); };
   else $('#tb-line2').onclick = () => tbAsk(true);
 }

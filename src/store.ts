@@ -27,8 +27,11 @@ export interface Settings {
   picked: string[];
   names: string[];
   who: Who;
+  /** Players in 10 but. Follows the Imposter player count until the user changes it there (tbOwn). */
+  tbPlayers: number;
+  tbOwn: boolean;
 }
-const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's" };
+const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false };
 
 export interface Imposter { cat: string; hint: boolean; deal: Deal | null; turn: number; pick: number }
 

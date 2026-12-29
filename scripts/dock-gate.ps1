@@ -77,7 +77,7 @@ cmd /c "gradlew.bat $common --max-workers=1 :app:assembleRelease 2>&1" | ForEach
 L "gradle exit $LASTEXITCODE $(Get-Date)"; if ($LASTEXITCODE -ne 0) { Fail 'assemble' }
 # The APK carries the debug signature: fine for a test phone, not for a store.
 $apk = Get-ChildItem app\build\outputs\apk\release\*.apk | Select-Object -First 1
-Copy-Item $apk.FullName "D:\a\phone-ghumao-$head.apk" -Force
-L "apk D:\a\phone-ghumao-$head.apk $($apk.Length)"
+Copy-Item $apk.FullName "D:\a\nautanki-$head.apk" -Force
+L "apk D:\a\nautanki-$head.apk $($apk.Length)"
 L 'gate exit ok'
 Get-Content $log -Tail 12

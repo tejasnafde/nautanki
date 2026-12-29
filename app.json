@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Phone Ghumao",
-    "slug": "party-pack",
+    "name": "Nautanki",
+    "slug": "nautanki",
     "version": "0.1.0",
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#120d18",
     "android": {
-      "package": "app.tn07.partypack",
+      "package": "app.tn07.nautanki",
       "versionCode": 1,
       "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
     },
     "ios": {
-      "bundleIdentifier": "app.tn07.partypack",
+      "bundleIdentifier": "app.tn07.nautanki",
       "buildNumber": "1",
       "supportsTablet": false,
       "config": { "usesNonExemptEncryption": false }
