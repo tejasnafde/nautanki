@@ -66,7 +66,7 @@ export function TenBut() {
       roll.setValue(1); land.setValue(0); tween(land, 1, 600, BACK).start();
       sfx(fin === 10 ? 'jackpot' : 'land'); buzz(fin === 10 ? 'success' : 'heavy');
       if (fin === 10) { setBurst((b) => b + 1); conf.setValue(0); tween(conf, 1, 1500).start(); }
-      setSub(fin === 10 ? 'A perfect 10. What could be wrong?' : 'Hold to spin again');
+      setSub(fin === 10 ? "A 10. So what's the catch?" : 'Hold to spin again');
       g.busy = false;
     });
   };
