@@ -2,6 +2,8 @@
 import { create } from 'zustand';
 import type { Who } from './content/lines';
 import { showAd } from './ads';
+import { track } from './events';
+import { abandonFeature } from './feature';
 import { SURPRISE, adDue, adsAllowed, reviewDue, type Deal, type Pack } from './logic';
 import { askForReview } from './review';
 import { getJSON, setJSON } from './storage';
@@ -20,6 +22,9 @@ export const BACK_TO: Partial<Record<Route, Route>> = {
   settings: 'home', noads: 'settings', 'fh-decks': 'home', pack: 'fh-decks', 'fh-ready': 'fh-decks', 'fh-count': 'fh-decks', 'fh-results': 'fh-decks',
   tb: 'home', 'im-setup': 'home', 'im-pass': 'im-setup', 'im-talk': 'im-setup', 'im-vote': 'im-talk', 'im-reveal': 'home',
 };
+
+/** Screens inside a round. Going anywhere else before the round ends counts as leaving it. */
+const IN_ROUND: readonly Route[] = ['fh-count', 'fh-play', 'tb', 'im-pass', 'im-talk', 'im-vote', 'im-reveal'];
 
 export interface Settings {
   sound: boolean;
@@ -77,10 +82,17 @@ export const useApp = create<State>((set, get) => ({
   im: { cat: SURPRISE, hint: true, deal: null, turn: 0, pick: -1 },
   editPack: null,
   price: null,
-  go: (route) => set((s) => ({ route, nonce: s.nonce + 1 })),
+  go: (route) => {
+    const from = get().route;
+    if (!IN_ROUND.includes(route)) abandonFeature(from);
+    if (route !== from) track('screen_view', { screen: route });
+    set((s) => ({ route, nonce: s.nonce + 1 }));
+  },
   // Leaving a results screen: the only place a full-screen ad or the review prompt may appear, and never both.
   out: (dest) => {
     const s = get();
+    // Before the ad, so the time in the ad is not counted.
+    if (!IN_ROUND.includes(dest)) abandonFeature(s.route);
     if (adsAllowed(s.settings.noAds, s.settings.spicy) && adDue(s.rounds, s.adAt) && showAd(() => get().go(dest))) {
       set({ adAt: s.rounds });
       return;

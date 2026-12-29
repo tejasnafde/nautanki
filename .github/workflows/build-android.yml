@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # APK for the test phone: Google's test ad units, never real ads.
+          # APK for the test phone: Google's test ad units and the test crash row, never real ads.
           - variant: apk
             task: ":app:assembleRelease"
             test_build: "1"
@@ -25,7 +25,8 @@ jobs:
             test_build: ""
             out: android/app/build/outputs/bundle/release/app-release.aab
     env:
-      EXPO_PUBLIC_TEST_BUILD: ${{ matrix.test_build }}
+      # Read by app.config.js: test ad units and the test crash row. Empty for the store bundle.
+      APP_TEST_TOOLS: ${{ matrix.test_build }}
       EXPO_NO_TELEMETRY: "1"
       CI: "1"
     steps:

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, TextInput, View } from 'react-native';
+import { track } from '../events';
 import { PACK_MIN, packReady, parsePack } from '../logic';
 import { useApp } from '../store';
 import { C, F } from '../theme';
@@ -23,6 +24,7 @@ export function PackEditor() {
     const pack = { id: old?.id ?? Date.now().toString(36), name: name.trim(), words };
     // A new pack is picked straight away: the user made it to play it.
     save(old ? { packs: packs.map((p) => (p.id === old.id ? pack : p)) } : { packs: [pack, ...packs], picked: [...picked, `my:${pack.id}`] });
+    if (!old) track('custom_pack_created', { words: n });
     go('fh-decks');
   };
   const remove = () => {

@@ -4,8 +4,10 @@ import { Animated, AppState, BackHandler, Easing, Platform, Pressable, ScrollVie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DECKS } from '../content/decks';
 import { CHEERS, PASSES, verdict } from '../content/lines';
+import { track } from '../events';
+import { abandonFeature, finishFeature, startFeature } from '../feature';
 import { buzz, sfx } from '../fx';
-import { allDecks, buildWords, deckKey, pickNoRepeat, shuffle, tiltStep } from '../logic';
+import { allDecks, buildWords, deckId, deckKey, pickNoRepeat, shuffle, tiltStep } from '../logic';
 import { endRound, useApp } from '../store';
 import { BACK, C, EXPO, F } from '../theme';
 import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, mix, tween, useEnter, useK, useLater } from '../ui';
@@ -43,7 +45,7 @@ export function Decks() {
       <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 15, lineHeight: 20, color: C.ink, marginTop: 8 }}>Hold the phone on your forehead. Tilt down when you get it, up to pass.</Text></Rise>
       <Rise i={2}>
         <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, opacity: 0.75, marginTop: 14, marginBottom: 8 }}>Round length</Text>
-        <Seg value={secs} onChange={(v) => save({ secs: v })} options={[{ label: '30 sec', value: 30 }, { label: '60 sec', value: 60 }, { label: '90 sec', value: 90 }]} />
+        <Seg value={secs} onChange={(v) => { save({ secs: v }); track('settings_changed', { setting: 'round_secs', num: v }); }} options={[{ label: '30 sec', value: 30 }, { label: '60 sec', value: 60 }, { label: '90 sec', value: 90 }]} />
       </Rise>
       <Rise i={3} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
         <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, opacity: 0.75 }}>Decks</Text>
@@ -89,8 +91,14 @@ export function Ready() {
     loop.start();
     return () => loop.stop();
   }, [breathe]);
+  const start = () => {
+    const { rounds, settings: { picked, packs, spicy } } = useApp.getState();
+    const on = allDecks(packs, spicy).map(deckKey).filter((d) => picked.includes(d));
+    startFeature({ feature: 'forehead', deck: deckId(on), decks: on.length, round: rounds + 1, spicy });
+    go('fh-count');
+  };
   return (
-    <Pressable style={{ flex: 1 }} onPress={() => go('fh-count')} accessibilityRole="button" accessibilityLabel="Start the round">
+    <Pressable style={{ flex: 1 }} onPress={start} accessibilityRole="button" accessibilityLabel="Start the round">
       <Screen bg={C.gold} style={{ alignItems: 'center', justifyContent: 'center' }}>
         <RaysFull />
         <Rise><Text style={{ fontFamily: F.anton, fontSize: 96 * k, lineHeight: 98 * k, color: C.ink, textTransform: 'uppercase', textAlign: 'center' }}>Put it on{'\n'}your forehead</Text></Rise>
@@ -168,6 +176,7 @@ export function Play() {
     g.phase = 'done';
     drain.stopAnimation();
     useApp.setState({ results: g.res });
+    finishFeature();
     endRound();
     showFlash({ kind: 'time', text: 'Time!' });
     sfx('time'); buzz('error');
@@ -281,7 +290,7 @@ export function Play() {
           <Text style={{ fontFamily: F.anton, fontSize: 70 * k, color: C.cream, textTransform: 'uppercase' }}>Paused</Text>
           <View style={{ flexDirection: 'row', gap: 14 }}>
             <Btn label="Keep going" onPress={resume} />
-            <Btn label="End round" flat bg={C.ink2} fg={C.cream} onPress={() => { g.paused = false; setPaused(false); finish(); }} />
+            <Btn label="End round" flat bg={C.ink2} fg={C.cream} onPress={() => { g.paused = false; setPaused(false); abandonFeature('fh-play'); finish(); }} />
           </View>
         </View>
       ) : null}

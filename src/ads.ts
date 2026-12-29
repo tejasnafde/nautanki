@@ -2,10 +2,12 @@
 // round, only on the way out of a results screen, never during play (adDue in logic.ts).
 // Nothing is requested before Google's consent form allows it.
 import { Platform } from 'react-native';
+import { track } from './events';
+import { TEST_TOOLS } from './telemetry';
 
 // Our interstitial units (AdMob apps "Nautanki", unit "nautanki-interstitial-after-round"). A development
-// build uses Google's test units, so nobody taps a real ad while testing.
-const UNIT = __DEV__
+// build, and a test build made with APP_TEST_TOOLS=1, use Google's test units, so nobody taps a real ad while testing.
+const UNIT = __DEV__ || TEST_TOOLS
   ? (Platform.OS === 'ios' ? 'ca-app-pub-3940256099942544/4411468910' : 'ca-app-pub-3940256099942544/1033173712')
   : (Platform.OS === 'ios' ? 'ca-app-pub-8366452176995091/6646899744' : 'ca-app-pub-8366452176995091/3636546840');
 
@@ -15,6 +17,8 @@ type Interstitial = ReturnType<Mod['InterstitialAd']['createForAdRequest']>;
 let mod: Mod | null = null;
 let ad: Interstitial | null = null;
 let loaded = false;
+/** What the current ad is doing, so a failure is reported once and says when it happened. */
+let step: 'load' | 'show' | 'failed' = 'load';
 let started = false;
 let onClose: (() => void) | null = null;
 
@@ -24,15 +28,24 @@ function finish(): void {
   done?.();
 }
 
+function fail(): void {
+  if (step !== 'failed') track('ad_failed', { placement: 'after_round', at: step });
+  step = 'failed';
+  loaded = false;
+  finish();
+}
+
 /** Loads the next ad in the background so it shows without a wait. */
 function preload(): void {
   if (!mod) return;
   loaded = false;
+  step = 'load';
   // Non-personalized only: chosen by the app's content and general area, as the privacy policy says.
   ad = mod.InterstitialAd.createForAdRequest(UNIT, { requestNonPersonalizedAdsOnly: true });
   ad.addAdEventListener(mod.AdEventType.LOADED, () => { loaded = true; });
-  ad.addAdEventListener(mod.AdEventType.CLOSED, () => { finish(); preload(); });
-  ad.addAdEventListener(mod.AdEventType.ERROR, () => { loaded = false; finish(); });
+  ad.addAdEventListener(mod.AdEventType.OPENED, () => track('ad_shown', { placement: 'after_round' }));
+  ad.addAdEventListener(mod.AdEventType.CLOSED, () => { track('ad_closed', { placement: 'after_round' }); finish(); preload(); });
+  ad.addAdEventListener(mod.AdEventType.ERROR, fail);
   ad.load();
 }
 
@@ -61,7 +74,8 @@ export function showAd(done: () => void): boolean {
   if (!ad || !loaded) return false;
   onClose = done;
   loaded = false;
-  ad.show().catch(() => finish());
+  step = 'show';
+  ad.show().catch(fail);
   return true;
 }
 

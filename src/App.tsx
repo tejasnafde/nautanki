@@ -14,8 +14,11 @@ import { Home, NoAds, Settings } from './screens/Home';
 import { Pass, Reveal, Setup, Talk, Vote } from './screens/Imposter';
 import { TenBut } from './screens/TenBut';
 import { initAds } from './ads';
+import { ErrorBoundary } from './ErrorBoundary';
+import { track } from './events';
 import { initPurchases } from './purchases';
 import { BACK_TO, LANDSCAPE, useApp, type Route } from './store';
+import { initTelemetry } from './telemetry';
 import { C } from './theme';
 
 const SCREENS: Record<Route, React.ComponentType> = {
@@ -25,7 +28,21 @@ const SCREENS: Record<Route, React.ComponentType> = {
   'im-setup': Setup, 'im-pass': Pass, 'im-talk': Talk, 'im-vote': Vote, 'im-reveal': Reveal,
 };
 
+// Before anything draws, so an error on the first screen is recorded too.
+initTelemetry();
+track('app_open');
+track('screen_view', { screen: useApp.getState().route });
+
+/** Each game has its own error boundary, and so do the menus: the key below makes a new one for each. */
+const gameOf = (r: Route) => (r === 'pack' || r.startsWith('fh-') ? 'forehead' : r.startsWith('im-') ? 'imposter' : r === 'tb' ? 'tenbut' : 'menu');
+const openScreen = () => useApp.getState().route;
+const goHome = () => useApp.getState().go('home');
+
 export default function App() {
+  return <ErrorBoundary screen={openScreen} onHome={goHome}><Main /></ErrorBoundary>;
+}
+
+function Main() {
   const [loaded] = useFonts({ Anton_400Regular, Shrikhand_400Regular, BricolageGrotesque_600SemiBold, BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold });
   const route = useApp((s) => s.route);
   const nonce = useApp((s) => s.nonce);
@@ -56,7 +73,9 @@ export default function App() {
     <SafeAreaProvider>
       <StatusBar style="light" hidden={land} />
       <View style={{ flex: 1, backgroundColor: C.ink }}>
-        <Current key={`${route}-${nonce}`} />
+        <ErrorBoundary key={gameOf(route)} screen={openScreen} onHome={goHome}>
+          <Current key={`${route}-${nonce}`} />
+        </ErrorBoundary>
       </View>
     </SafeAreaProvider>
   );

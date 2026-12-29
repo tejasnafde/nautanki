@@ -3,6 +3,7 @@
 // app.json extra.revenuecat; with no key, or no product from the store, the offer stays hidden.
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
+import { track } from './events';
 import { useApp } from './store';
 
 type RC = typeof import('react-native-purchases').default;
@@ -43,9 +44,15 @@ export async function initPurchases(): Promise<void> {
 /** Buys "no ads". True when the user now owns it; false on cancel or failure. */
 export async function buyNoAds(): Promise<boolean> {
   if (!rc || !pkg) return false;
+  track('noads_started');
   try {
-    return apply((await rc.purchasePackage(pkg)).customerInfo);
-  } catch {
+    const ok = apply((await rc.purchasePackage(pkg)).customerInfo);
+    if (ok) track('noads_bought');
+    else track('noads_failed', { step: 'buy', reason: 'not_owned' });
+    return ok;
+  } catch (e) {
+    if ((e as { code?: string }).code === rc.PURCHASES_ERROR_CODE.PURCHASE_CANCELLED_ERROR) track('noads_cancelled');
+    else track('noads_failed', { step: 'buy', reason: 'error' });
     return false;
   }
 }
@@ -53,8 +60,12 @@ export async function buyNoAds(): Promise<boolean> {
 export async function restoreNoAds(): Promise<boolean> {
   if (!rc) return false;
   try {
-    return apply(await rc.restorePurchases());
+    const ok = apply(await rc.restorePurchases());
+    if (ok) track('noads_restored');
+    else track('noads_failed', { step: 'restore', reason: 'not_owned' });
+    return ok;
   } catch {
+    track('noads_failed', { step: 'restore', reason: 'error' });
     return false;
   }
 }

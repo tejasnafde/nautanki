@@ -1,6 +1,7 @@
 // Pure game logic: no React, no native modules, so vitest can run it.
 import { DECKS, IMPOSTER_CATS, type Deck } from './content/decks';
 import { SPICY_DECK } from './content/spicy';
+import { DECK_IDS, type DeckId } from './events';
 
 export type Rnd = () => number;
 
@@ -24,6 +25,11 @@ export function pickNoRepeat<T>(list: readonly T[], last: T | undefined, rnd: Rn
 }
 
 export const deckKey = (d: Deck): string => d.key ?? d.name;
+/** What analytics may know about the chosen decks: a built-in deck by its id, a user's own pack only as "custom". */
+export function deckId(keys: readonly string[]): DeckId {
+  if (keys.length !== 1) return 'several';
+  return DECK_IDS.find((d) => d === keys[0]) ?? 'custom';
+}
 
 // --- the user's own packs: made on the phone, kept on the phone ---
 export interface Pack { id: string; name: string; words: string[] }

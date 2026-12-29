@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Animated, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { BRAND } from '../brand';
+import { track } from '../events';
 import { buzz, sfx } from '../fx';
 import { useApp, type Route } from '../store';
 import { BACK, C, F } from '../theme';
 import { buyNoAds, restoreNoAds } from '../purchases';
+import { openMail } from '../report';
+import { TEST_TOOLS, testCrash } from '../telemetry';
 import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, SpicyBadge, Toggle, useEnter, useK, mix } from '../ui';
 import * as Clipboard from 'expo-clipboard';
-import * as Device from 'expo-device';
 import * as StoreReview from 'expo-store-review';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adChoicesNeeded, showAdChoices } from '../ads';
@@ -131,6 +133,7 @@ export function NoAds() {
   const k = useK();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState('');
+  useEffect(() => track('noads_viewed'), []);
   const run = (fn: () => Promise<boolean>, fail: string) => {
     setBusy(true); setNote('');
     void fn().then((ok) => { setBusy(false); if (!ok) setNote(fail); });
@@ -158,12 +161,6 @@ export function NoAds() {
 /** The store page for this app, from playStoreUrl or appStoreUrl in app.json. Null hides the row. */
 const STORE_URL = StoreReview.storeUrl();
 
-/** A mail draft to the owner. A problem report lists the app and phone details in the draft, where the user can delete them. */
-function mailto(kind: 'Feedback' | 'Problem'): string {
-  const details = kind === 'Problem' ? `\n\n---\nApp ${BRAND.version}\n${Device.osName ?? Platform.OS} ${Device.osVersion ?? Platform.Version}${Device.modelName ? `\n${Device.modelName}` : ''}` : '';
-  return `mailto:${BRAND.email}?subject=${encodeURIComponent(`[${BRAND.name}] ${kind}`)}&body=${encodeURIComponent(details)}`;
-}
-
 export function Settings() {
   const go = useApp((s) => s.go);
   const settings = useApp((s) => s.settings);
@@ -174,22 +171,27 @@ export function Settings() {
   useEffect(() => { void adChoicesNeeded().then(setAdChoices); }, []);
   const [ask18, setAsk18] = useState(false);
   const price = useApp((s) => s.price);
+  const flip = (setting: 'sound' | 'buzz' | 'spicy') => {
+    const on = !settings[setting];
+    save(setting === 'sound' ? { sound: on } : setting === 'buzz' ? { buzz: on } : { spicy: on });
+    track('settings_changed', { setting, on });
+  };
   const row = { paddingHorizontal: 18, minHeight: 62, borderBottomWidth: 1.5, borderBottomColor: C.ink } as const;
   return (
     <Screen>
       <Header title="Settings" color={C.cream} btn={C.ink2} onBack={() => go('home')} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 12 }}>
       <Rise i={1} style={{ marginTop: 18, borderRadius: 24, backgroundColor: C.ink2, overflow: 'hidden' }}>
-        <Toggle label="Sounds" on={settings.sound} off={C.ink3} style={row} onPress={() => save({ sound: !settings.sound })} />
-        <Toggle label="Vibration" on={settings.buzz} off={C.ink3} style={row} onPress={() => save({ buzz: !settings.buzz })} />
+        <Toggle label="Sounds" on={settings.sound} off={C.ink3} style={row} onPress={() => flip('sound')} />
+        <Toggle label="Vibration" on={settings.buzz} off={C.ink3} style={row} onPress={() => flip('buzz')} />
         <View style={[row, { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 0 }]}>
           <Text style={{ flex: 1, fontFamily: F.b7, fontSize: 16, color: C.cream }}>Forehead round</Text>
-          <Seg value={settings.secs} onChange={(secs) => save({ secs })} bg={C.ink} on={C.gold} onText={C.ink} text={C.cream} height={38} style={{ width: 190 }}
+          <Seg value={settings.secs} onChange={(secs) => { save({ secs }); track('settings_changed', { setting: 'round_secs', num: secs }); }} bg={C.ink} on={C.gold} onText={C.ink} text={C.cream} height={38} style={{ width: 190 }}
             options={[{ label: '30', value: 30 }, { label: '60', value: 60 }, { label: '90', value: 90 }]} />
         </View>
       </Rise>
       <Rise i={2} style={{ marginTop: 16, borderRadius: 24, backgroundColor: C.ink2, overflow: 'hidden' }}>
-        <Toggle label="Spicy mode, 18+" on={settings.spicy} off={C.ink3} style={[row, settings.noAds || price ? null : { borderBottomWidth: 0 }]} onPress={() => (settings.spicy ? save({ spicy: false }) : setAsk18(true))} />
+        <Toggle label="Spicy mode, 18+" on={settings.spicy} off={C.ink3} style={[row, settings.noAds || price ? null : { borderBottomWidth: 0 }]} onPress={() => (settings.spicy ? flip('spicy') : setAsk18(true))} />
         {settings.noAds ? (
           <View style={[row, { justifyContent: 'center', borderBottomWidth: 0 }]}><Text style={{ fontFamily: F.b7, fontSize: 16, color: C.green }}>Ads removed. Thank you.</Text></View>
         ) : price ? (
@@ -210,7 +212,7 @@ export function Settings() {
       </Rise>
       <Rise i={3} style={{ marginTop: 16, borderRadius: 24, backgroundColor: C.ink2, overflow: 'hidden' }}>
         {(['Feedback', 'Problem'] as const).map((kind) => (
-          <Pressable key={kind} accessibilityRole="button" onPress={() => { void Linking.openURL(mailto(kind)).catch(() => setNoMail(true)); }} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+          <Pressable key={kind} accessibilityRole="button" onPress={() => { void openMail(kind).then((ok) => { if (!ok) setNoMail(true); }); }} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
             <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.cream }}>{kind === 'Feedback' ? 'Send feedback' : 'Report a problem'}</Text>
             <Icon name="next" size={18} color={C.mute} />
           </Pressable>
@@ -227,6 +229,12 @@ export function Settings() {
             <Icon name="next" size={18} color={C.mute} />
           </Pressable>
         ) : null}
+        {TEST_TOOLS ? (
+          <Pressable accessibilityRole="button" onPress={testCrash} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+            <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.cream }}>Send a test crash</Text>
+            <Icon name="next" size={18} color={C.mute} />
+          </Pressable>
+        ) : null}
         {noMail ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', padding: 18 }}>
             <Text selectable style={{ flex: 1, fontFamily: F.b6, fontSize: 14, lineHeight: 20, color: C.mute }}>No mail app opened. Write to <Text style={{ color: C.gold, fontFamily: F.b8 }}>{BRAND.email}</Text></Text>
@@ -240,7 +248,7 @@ export function Settings() {
       </ScrollView>
       {ask18 ? (
         <Pressable onPress={() => setAsk18(false)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(18,13,24,0.82)', justifyContent: 'flex-end' }}>
-          <Sheet18 onYes={() => { save({ spicy: true }); setAsk18(false); }} onNo={() => setAsk18(false)} />
+          <Sheet18 onYes={() => { flip('spicy'); setAsk18(false); }} onNo={() => setAsk18(false)} />
         </Pressable>
       ) : null}
     </Screen>

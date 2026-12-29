@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, BackHandler, Easing, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { BUTS, WHO, butLine, type Who } from '../content/lines';
 import { SPICY_BUTS } from '../content/spicy';
+import { finishFeature, startFeature } from '../feature';
 import { buzz, sfx, stopSfx } from '../fx';
 import { TENBUT_MAX_PLAYERS, TENBUT_MIN_PLAYERS, countSpin, pickNoRepeat, rand10, spinDelays } from '../logic';
 import { endRound, useApp } from '../store';
@@ -46,9 +47,11 @@ export function TenBut() {
   const spin = () => {
     g.busy = true;
     // A round is one spin per player (at least five). It only counts rounds; nothing shows between spins.
-    const r = countSpin(g.progress, useApp.getState().settings.tbPlayers);
+    const s = useApp.getState();
+    if (g.progress === 0) startFeature({ feature: 'tenbut', players: s.settings.tbPlayers, round: s.rounds + 1, spicy: s.settings.spicy });
+    const r = countSpin(g.progress, s.settings.tbPlayers);
     g.progress = r.progress;
-    if (r.round) endRound();
+    if (r.round) { finishFeature(); endRound(); }
     setLanded(false); setBut(null); setSub('Spinning...');
     sfx('spin');
     let at = 0;

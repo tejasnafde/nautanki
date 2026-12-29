@@ -2,8 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IMPOSTER_CATS } from '../content/decks';
+import { finishFeature, startFeature } from '../feature';
 import { buzz, sfx, stopSfx } from '../fx';
-import { IM_MAX, IM_MIN, SURPRISE, allDecks, cleanNames, clock, dealImposter, pick } from '../logic';
+import { IM_MAX, IM_MIN, SURPRISE, allDecks, cleanNames, clock, dealImposter, deckId, pick } from '../logic';
 import { endRound, useApp, type Imposter } from '../store';
 import { BACK, C, F } from '../theme';
 import { Btn, Header, Icon, IconBtn, Rays, RaysFull, Ring, Rise, Screen, Toggle, mix, tween, useK, useLater } from '../ui';
@@ -88,6 +89,11 @@ export function Pass() {
   const [peeked, setPeeked] = useState(false);
   const shut = useRef(new Animated.Value(0)).current, nextV = useRef(new Animated.Value(0)).current;
   const last = im.turn >= names.length - 1;
+  // The round starts when the first player gets the phone. This screen opens again for each player.
+  useEffect(() => {
+    const s = useApp.getState();
+    if (s.im.turn === 0) startFeature({ feature: 'imposter', deck: deckId([s.im.cat]), players: s.settings.names.length, round: s.rounds + 1, spicy: s.settings.spicy });
+  }, []);
   // The shutter is up only while a thumb holds it. Both cards are the same colour,
   // so in a dark room the glow does not give the imposter away.
   const open = () => { sfx('shutter'); buzz('light'); tween(shut, 1, 300).start(); };
@@ -217,6 +223,7 @@ export function Reveal() {
       Animated.sequence([-12, 10, -7, 4, 0].map((x) => Animated.timing(shake, { toValue: x, duration: 90, easing: Easing.linear, useNativeDriver: true }))).start();
     };
     const finish = () => later(900, () => { setDone(true); tween(end, 1, 500).start(); });
+    finishFeature();
     endRound();
     later(500, () => sfx('drum'));
     BEATS.forEach((ms) => later(500 + ms, () => {
