@@ -1,0 +1,37 @@
+# Name check: Nautanki
+
+Official IP India public search (tmrsearch.ipindia.gov.in), wordmark contains NAUTANKI, run 2026-12-29.
+Columns: no, application, class, filed, mark, proprietor, used since, valid up to, status.
+
+## Class 9
+
+```
+ 1	4754820	9  	24/11/2020	Nautankii	BISHWAJEET BAIDYA	---	24/11/2030	Registered
+```
+
+## Class 28
+
+```
+No data available in table
+```
+
+## Class 41
+
+```
+ 1	1913333	41  	25/01/2010	NAUTANKI MAHAL (LOGO)	GREAT INDIAN NAUTANKI COMPANY PVT. LTD	01/07/2009	25/01/2030	Registered
+ 2	1995562	41  	19/07/2010	Great Indian Nautanki Company	GREAT INDIAN NAUTANKI COMPANY PVT. LTD	25/03/2009	19/07/2020	Registered
+ 3	1995552	41  	19/07/2010	NAUTANKI MAHAL	GREAT INDIAN NAUTANKI COMPANY PVT. LTD	01/07/2009	19/07/2020	Registered
+ 4	1995548	41  	19/07/2010	NAUTANKI	GREAT INDIAN NAUTANKI COMPANY PVT. LTD	01/07/2006	19/07/2020	Registered
+ 5	2002146	41  	02/08/2010	GREAT INDIAN NAUTANKI COMPANY (DEVICE)	GREAT INDIAN NAUTANKI COMPANY PVT. LTD	25/03/2009	02/08/2020	Registered
+ 6	2440936	41  	11/12/2012	NAUTANKI THE COMEDY THEATRE	VIACOM 18 MEDIA PVT. LTD.	---	11/12/2032	Registered
+ 7	3109959	99  
+ 8	3448577	41  	03/01/2017	NAUTANKIBOX	NAUTANKIBOX EVENT MANAGEMENT & SOLUTIONS	15/01/2016	03/01/2027	Registered
+ 9	4726639	41  	31/10/2020	NAUTANKIWALA	UDIT KULSHRESTHA	---	31/10/2030	Registered
+ 10	2440938	41  	11/12/2012	NUKKAD NAUTANKI	VIACOM 18 MEDIA PVT. LTD.	---	---	Refused
+ 11	2771479	41  	10/07/2014	NAUTANKI FILMS	ASHEEMA SHUKLA	31/12/2011	---	Abandoned
+ 12	2771478	41  	10/07/2014	NAUTANKI FILMS	ASHEEMA SHUKLA	31/12/2011	---	Abandoned
+ 13	2794576	41  	21/08/2014	NAUTANKI PANDEY	SAMEER SINGH	---	---	Refused
+```
+
+Row 7 of class 41 is application 3109959, multi class, Naughty Nautanki, Optimystix Entertainment India Pvt. Ltd, filed 30/11/2015, valid to 30/11/2035, Registered.
+Class 9 mark 4754820 covers downloadable software applications.
