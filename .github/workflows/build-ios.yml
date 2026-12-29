@@ -1,0 +1,120 @@
+# Builds the iPhone app on GitHub's macOS runner and uploads it to TestFlight. Start it by hand.
+# Two jobs on purpose:
+#   compile: installs dependencies and builds an UNSIGNED app. It never sees a signing secret.
+#   sign:    runs no repo code and no dependency code. It only signs the finished app and uploads it.
+#            It uses the "release" environment: main only, and the owner approves every run.
+# Logs and artifacts of a public repo are public: no step may print a secret, a key file or the environment.
+name: build-ios
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Sign and upload to TestFlight (needs the owner's approval)"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      EXPO_NO_TELEMETRY: "1"
+      CI: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Install
+        run: npm ci || npm install
+      # Public values, kept out of git all the same. Without them the app builds with telemetry off.
+      - name: Firebase config
+        env:
+          GSP: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          if [ -n "$GSP" ]; then printf '%s' "$GSP" | base64 -d > GoogleService-Info.plist; fi
+      - name: Prebuild
+        run: npx expo prebuild -p ios --clean --no-install
+      - name: Pods
+        working-directory: ios
+        run: pod install | tail -5
+      - name: Unsigned build
+        run: |
+          set -o pipefail
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/app.xcarchive" archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | grep -E '(: error:|^error|^\*\* |^ld: |Undefined symbols)' || true
+          test -d "$RUNNER_TEMP/app.xcarchive/Products/Applications"
+          tar -C "$RUNNER_TEMP/app.xcarchive/Products/Applications" -cf "$RUNNER_TEMP/app.tar" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nautanki-ios-unsigned
+          path: ${{ runner.temp }}/app.tar
+          if-no-files-found: error
+          retention-days: 7
+  sign:
+    needs: compile
+    if: inputs.upload && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nautanki-ios-unsigned
+          path: ${{ runner.temp }}/in
+      - name: Sign
+        env:
+          P12_B64: ${{ secrets.IOS_DIST_P12_B64 }}
+          P12_PASSWORD: ${{ secrets.IOS_DIST_P12_PASSWORD }}
+          PROFILE_B64: ${{ secrets.IOS_PROFILE_B64 }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"; umask 077
+          mkdir app && tar -C app -xf in/app.tar
+          APP=$(ls -d app/*.app | head -1)
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist")" = "app.tn07.nautanki"
+          KC="$RUNNER_TEMP/sign.keychain-db"; KP=$(uuidgen)
+          printf '%s' "$P12_B64" | base64 -d > cert.p12
+          printf '%s' "$PROFILE_B64" | base64 -d > profile.mobileprovision
+          security create-keychain -p "$KP" "$KC"
+          security set-keychain-settings -lut 1800 "$KC"
+          security unlock-keychain -p "$KP" "$KC"
+          security import cert.p12 -k "$KC" -P "$P12_PASSWORD" -f pkcs12 -T /usr/bin/codesign > /dev/null
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KP" "$KC" > /dev/null
+          security list-keychains -d user -s "$KC"
+          security cms -D -i profile.mobileprovision > profile.plist
+          /usr/libexec/PlistBuddy -x -c 'Print :Entitlements' profile.plist > entitlements.plist
+          ID=$(security find-identity -v -p codesigning "$KC" | awk 'NR==1 {print $2}')
+          cp profile.mobileprovision "$APP/embedded.mobileprovision"
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 \
+              | xargs -0 -n1 codesign --force --sign "$ID" --keychain "$KC"
+          fi
+          codesign --force --sign "$ID" --keychain "$KC" --entitlements entitlements.plist "$APP"
+          codesign --verify --deep --strict "$APP"
+          mkdir Payload && cp -R "$APP" Payload/ && zip -qry nautanki.ipa Payload
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"; umask 077
+          mkdir -p private_keys && printf '%s' "$ASC_KEY_P8" > "private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          API_PRIVATE_KEYS_DIR="$RUNNER_TEMP/private_keys" xcrun altool --upload-app -f nautanki.ipa -t ios \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | grep -v -i -E 'AuthKey|private' | tail -20
+      # The signed app, the profile and the keys never become artifacts.
+      - name: Remove signing files
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/sign.keychain-db" || true
+          rm -rf "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/profile.plist" \
+            "$RUNNER_TEMP/entitlements.plist" "$RUNNER_TEMP/private_keys" "$RUNNER_TEMP/Payload" "$RUNNER_TEMP/nautanki.ipa" "$RUNNER_TEMP/app"
