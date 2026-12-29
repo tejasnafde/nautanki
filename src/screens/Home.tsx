@@ -160,7 +160,7 @@ const STORE_URL = StoreReview.storeUrl();
 
 /** A mail draft to the owner. A problem report lists the app and phone details in the draft, where the user can delete them. */
 function mailto(kind: 'Feedback' | 'Problem'): string {
-  const details = kind === 'Problem' ? `\n\n---\nApp ${BRAND.version}\n${Platform.OS} ${Platform.Version}${Device.modelName ? `\n${Device.modelName}` : ''}` : '';
+  const details = kind === 'Problem' ? `\n\n---\nApp ${BRAND.version}\n${Device.osName ?? Platform.OS} ${Device.osVersion ?? Platform.Version}${Device.modelName ? `\n${Device.modelName}` : ''}` : '';
   return `mailto:${BRAND.email}?subject=${encodeURIComponent(`[${BRAND.name}] ${kind}`)}&body=${encodeURIComponent(details)}`;
 }
 
