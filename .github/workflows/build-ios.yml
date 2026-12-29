@@ -16,7 +16,7 @@ permissions:
   contents: read
 jobs:
   compile:
-    runs-on: macos-26
+    runs-on: macos-26-intel # arm64 runners were out of capacity (2026-12-30); same Xcode
     timeout-minutes: 90
     env:
       EXPO_NO_TELEMETRY: "1"
@@ -63,7 +63,7 @@ jobs:
   sign:
     needs: compile
     if: inputs.upload && github.ref == 'refs/heads/main'
-    runs-on: macos-26
+    runs-on: macos-26-intel # arm64 runners were out of capacity (2026-12-30); same Xcode
     timeout-minutes: 30
     environment: release
     steps:
