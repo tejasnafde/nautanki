@@ -118,7 +118,7 @@ export function rand10(rnd: Rnd = Math.random): number {
 // --- imposter ---
 export const IM_MIN = 3;
 export const IM_MAX = 10;
-export const SURPRISE = 'Surprise me';
+export const SURPRISE = 'Random';
 export interface Deal { word: string; cat: string; imp: number }
 
 export function dealImposter(players: number, cat: string, rnd: Rnd = Math.random, decks: readonly Deck[] = DECKS): Deal {

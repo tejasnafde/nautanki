@@ -323,7 +323,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 #pack .row2{display:flex;gap:12px}
 #noads{--bg:var(--gold);color:var(--ink);align-items:center;text-align:center}
 #noads .rays{width:1100px;height:1100px;left:50%;top:40%;margin:-550px}
-#noads h1{position:relative;font-size:112px;margin-top:70px}
+#noads h1{position:relative;font-size:112px;margin-top:70px;white-space:nowrap}
 #noads p{position:relative;font-weight:700;font-size:17px;line-height:1.4;margin-top:14px;text-wrap:balance}
 #noads .btn{position:relative;width:100%;background:var(--ink);color:var(--gold)}
 #noads .lnk,.lnk{position:relative;min-height:44px;font-weight:800;font-size:15px;text-decoration:underline}
@@ -383,7 +383,7 @@ body.spicy-on .spicy{display:inline-block}
 <!-- HOME -->
 <section class="s" id="home">
   <div class="bar in" style="align-items:flex-start">
-    <div style="flex:1"><h1 class="mark shri">Nautanki</h1><p class="tag">One phone. Full drama. <span class="spicy">Spicy on</span></p></div>
+    <div style="flex:1"><h1 class="mark shri">Nautanki</h1><p class="tag">Party games on one phone <span class="spicy">Spicy on</span></p></div>
     <button class="ic" data-go="settings" aria-label="Settings" style="background:var(--ink2)"><svg class="i"><use href="#i-set"/></svg></button>
   </div>
   <div class="games">
@@ -391,21 +391,21 @@ body.spicy-on .spicy{display:inline-block}
       <i class="rays"></i><i class="art art-phone"></i>
       <span class="gmeta">2+ players · sideways</span>
       <span class="gname anton">Forehead</span>
-      <span class="gsub">Phone on your head. Friends shout clues. You guess.</span>
+      <span class="gsub">Phone on your forehead. Friends give clues, you guess.</span>
     </button>
     <button class="game g2 in" style="--i:2" data-go="tb">
       <span class="gmeta">Any group</span>
       <span class="gname anton" style="font-size:48px">He's a <i class="shri ten">10</i><br>but...</span>
-      <span class="gsub">Spin a number. Argue about it.</span>
+      <span class="gsub">Spin a number, then argue.</span>
     </button>
     <button class="game g3 in" style="--i:3" data-go="im-setup">
       <i class="art art-row"><i></i><i></i><i class="x"></i><i></i></i>
       <span class="gmeta">3 to 10 players</span>
       <span class="gname anton">Imposter</span>
-      <span class="gsub">Everyone knows the word. Except one of you.</span>
+      <span class="gsub">Everyone knows the word except one of you.</span>
     </button>
   </div>
-  <div id="tip" class="in" style="--i:4"><span><b>First time?</b> Start with Forehead. Nobody needs the rules explained.</span><button class="ic" id="tip-x" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="tip" class="in" style="--i:4"><span><b>First time?</b> Start with Forehead, it is the easiest to pick up.</span><button class="ic" id="tip-x" aria-label="Dismiss"><svg class="i"><use href="#i-x"/></svg></button></div>
 </section>
 
 <!-- FOREHEAD: DECKS -->
@@ -415,7 +415,7 @@ body.spicy-on .spicy{display:inline-block}
   <p class="how in" style="--i:1">Hold the phone on your forehead. Tilt down when you get it, up to pass.</p>
   <div class="lbl in" style="--i:2">Round length</div>
   <div class="seg in" style="--i:2" id="fh-secs"><button data-v="30">30 sec</button><button data-v="60" class="sel">60 sec</button><button data-v="90">90 sec</button></div>
-  <div class="lbl in" style="--i:3;display:flex;justify-content:space-between;align-items:center">Decks <button id="fh-all" style="font-weight:800;text-decoration:underline;min-height:44px;margin:-14px 0;padding:0 4px">Mix them all</button></div>
+  <div class="lbl in" style="--i:3;display:flex;justify-content:space-between;align-items:center">Decks <button id="fh-all" style="font-weight:800;text-decoration:underline;min-height:44px;margin:-14px 0;padding:0 4px">Pick all</button></div>
   <div class="grid in" style="--i:4" id="fh-grid"></div>
   <div class="cta in" style="--i:5"><button class="btn" id="fh-start" disabled>Pick a deck</button></div>
 </section>
@@ -553,10 +553,10 @@ body.spicy-on .spicy{display:inline-block}
     <button class="rowlink">Privacy and ad choices<svg class="i"><use href="#i-back"/></svg></button>
   </div>
   <div class="adnote in" style="--i:4">Ads keep this free. You get one after every second round, on the way out of the results. Never in the middle of a game.</div>
-  <div class="ver in" style="--i:5;padding-top:16px">Nautanki 1.0 · no account, no internet needed</div>
+  <div class="ver in" style="--i:5;padding-top:16px">Nautanki 1.0 · works offline, no account</div>
   <div id="spice"><div>
     <h2 class="anton">Spicy mode</h2>
-    <p>For adults only. It adds cheekier "but" lines and a late-night deck. Suggestive, never explicit. No ads show during or after spicy rounds, and the app keeps saying when it is on.</p>
+    <p>For adults only. It adds the After dark deck and cheekier "but" lines. They are suggestive, not explicit. No ads are shown while it is on, and a badge shows that it is on.</p>
     <button class="btn" id="spice-yes">I am 18 or older. Turn it on</button>
     <button class="lnk" id="spice-no" style="width:100%;margin-top:8px">Keep it family-friendly</button>
   </div></div>
@@ -566,8 +566,8 @@ body.spicy-on .spicy{display:inline-block}
 <section class="s" id="noads">
   <i class="rays"></i>
   <button class="ic xbtn" data-go="settings" aria-label="Back" style="top:58px;left:20px"><svg class="i"><use href="#i-back"/></svg></button>
-  <h1 class="anton in">No ads.<br>Forever.</h1>
-  <p class="in" style="--i:1">Pay once and the ads are gone on this account for good. It unlocks nothing else: every game is already free.</p>
+  <h1 class="anton in">No more<br>ads</h1>
+  <p class="in" style="--i:1">Pay once and the ads are gone on this account for good. Nothing else changes, every game is already free.</p>
   <div style="flex:1"></div>
   <button class="btn in" style="--i:2" id="na-buy">Remove ads · &#8377;150</button>
   <button class="lnk in" style="--i:3;margin-top:10px">Restore a purchase</button>
@@ -606,7 +606,7 @@ const DECKS = {
   'Jobs': ['#7fb0ff', 'Dabbawala','Astronaut','Influencer','Chartered accountant','Wedding planner','Stand-up comedian','Astrologer','Cricket umpire','Traffic police','News anchor','Bollywood stuntman','Pandit'],
   'Places': ['#ff7b7b', 'Taj Mahal','Goa','Mumbai local','Kerala backwaters','Leh Ladakh','Varanasi','Bangalore traffic','Railway station','Petrol pump','Cricket stadium','Eiffel Tower','Mount Everest'],
 };
-const IM_CATS = ['Surprise me', 'Food', 'Bollywood', 'Cricket', 'Places', 'Animals', 'Jobs'];
+const IM_CATS = ['Random', 'Food', 'Bollywood', 'Cricket', 'Places', 'Animals', 'Jobs'];
 const BUTS = [['claps when the plane lands', 'clap when the plane lands'], ['puts ketchup on biryani', 'put ketchup on biryani'], ['replies "k" to long messages', 'reply "k" to long messages'], ['has 47 unheard voice notes', 'have 47 unheard voice notes'], ['talks through the whole movie', 'talk through the whole movie'], ['double dips the pani puri', 'double dip the pani puri'], ['never returns the tiffin box', 'never return the tiffin box'], ['bargains at the mall', 'bargain at the mall'], ['sings louder than the shaadi DJ', 'sing louder than the shaadi DJ'], ['forwards every good morning message', 'forward every good morning message'], ['says "actually" before every sentence', 'say "actually" before every sentence'], ['honks at red lights', 'honk at red lights']];
 
 let DECKS_GET = name => DECKS[name].slice(1);
@@ -689,14 +689,14 @@ const F = { picked: new Set(), words: [], i: 0, res: [], end: 0, raf: 0, state: 
 Object.entries(DECKS).forEach(([name, [c]], k) => {
   const b = document.createElement('button');
   b.className = 'deck'; b.style.setProperty('--c', c); b.style.setProperty('--r', (k % 2 ? 1.4 : -1.4) + 'deg');
-  b.innerHTML = `${name === 'Cricket' ? '<em>New</em>' : ''}<b>${name}</b><small>40 cards</small><svg class="i"><use href="#i-tick"/></svg>`;
+  b.innerHTML = `<b>${name}</b><small>40 cards</small><svg class="i"><use href="#i-tick"/></svg>`;
   b.onclick = () => { F.picked[F.picked.has(name) ? 'delete' : 'add'](name); b.classList.toggle('sel'); beep(F.picked.has(name) ? 660 : 330, 60, 'triangle'); buzz(10); fhStartBtn(); };
   b.dataset.d = name; $('#fh-grid').append(b);
 });
 function fhStartBtn() {
   const n = F.picked.size, b = $('#fh-start');
   b.disabled = !n; b.textContent = n ? `Start · ${[...F.picked].reduce((t, d) => t + (d.startsWith('my:') ? DECKS_GET(d).length : 40), 0)} cards` : 'Pick a deck';
-  $('#fh-all').textContent = n === Object.keys(DECKS).length ? 'Clear' : 'Mix them all';
+  $('#fh-all').textContent = n === Object.keys(DECKS).length ? 'Clear' : 'Pick all';
 }
 $('#fh-all').onclick = () => {
   const all = F.picked.size === Object.keys(DECKS).length;
@@ -775,8 +775,8 @@ enter['fh-results'] = () => {
   let n = 0; el.textContent = 0;
   const up = () => { if (n < got) { el.textContent = ++n; beep(500 + n * 60, 50, 'triangle'); later(up, Math.max(50, 420 / got)); } else if (got) re(el, 'land2'); };
   later(up, 350);
-  $('#rs-sub').textContent = F.res.length ? `${got} got, ${passed} passed` : 'No cards played';
-  $('#rs-v').textContent = got === 0 ? 'Zero. Legendary, in its own way.' : got < 4 ? 'Warming up. Blame the clues.' : got < 7 ? 'Solid. The clue givers earned chai.' : got < 10 ? 'On fire. Someone check for cheating.' : 'Suspiciously good. Recount demanded.';
+  $('#rs-sub').textContent = F.res.length ? `${got} right, ${passed} passed` : 'No cards played';
+  $('#rs-v').textContent = got === 0 ? 'Not even one? Blame the clue givers.' : got < 4 ? 'Slow round. It happens.' : got < 7 ? 'Not bad.' : got < 10 ? 'Good round. Hard to beat.' : 'Too good. Did someone peek?';
   $('#chips').innerHTML = F.res.map(([w, ok], k) => `<li style="--i:${k}" class="${ok ? '' : 'x'}">${w}</li>`).join('') || '<li class="x" style="--i:0">The round ended before the first card</li>';
 };
 $('#rs-next').onclick = () => out(() => { fhPrep(); go('fh-ready'); });
@@ -798,7 +798,7 @@ function tbSpin() {
       n.textContent = fin; re(n, 'land'); sec.classList.add('landed');
       beep(fin === 10 ? 1320 : 660, 260, 'triangle', .16); buzz(fin === 10 ? [60, 40, 160] : 60);
       if (fin === 10) confetti();
-      $('#tb-sub').textContent = fin === 10 ? 'A perfect 10. What could be wrong?' : 'Hold to spin again';
+      $('#tb-sub').textContent = fin === 10 ? "A 10. So what's the catch?" : 'Hold to spin again';
       T.busy = false; return;
     }
     n.textContent = rand10(); n.style.setProperty('--d', d + 'ms'); re(n, 'roll'); beep(300 + 2000 / d, 30, 'square', .05);
@@ -835,7 +835,7 @@ enter.tb = () => { T.busy = false; $('#tb-n').textContent = '?'; $('#tb-n').clas
 $('#tb-back').onclick = () => out('home');
 
 // ---- imposter ----
-const I = { names: ['Aarav', 'Meera', 'Kabir', 'Zoya', 'Rohan'], cat: 'Surprise me', hint: true, word: '', wcat: '', imp: 0, turn: 0, pick: -1, tick: 0 };
+const I = { names: ['Aarav', 'Meera', 'Kabir', 'Zoya', 'Rohan'], cat: 'Random', hint: true, word: '', wcat: '', imp: 0, turn: 0, pick: -1, tick: 0 };
 function imNames() {
   $('#im-names').innerHTML = I.names.map((n, k) => `<span class="name"><input value="${n}" maxlength="10" data-k="${k}" aria-label="Player ${k + 1}">${I.names.length > 3 ? `<button data-rm="${k}" aria-label="Remove"><svg class="i"><use href="#i-x"/></svg></button>` : '<i style="width:10px"></i>'}</span>`).join('') + (I.names.length < 10 ? '<button id="im-add" class="press">+ Add</button>' : '');
   $('#im-n').textContent = `(${I.names.length})`;
@@ -852,7 +852,7 @@ $('#im-hint').onclick = e => { I.hint = e.currentTarget.classList.toggle('on'); 
 $$('[data-set]').forEach(b => b.onclick = () => { S[b.dataset.set] = b.classList.toggle('on'); beep(600, 60, 'triangle'); });
 function deal() {
   I.names = I.names.map((n, k) => n.trim() || 'Player ' + (k + 1));
-  I.wcat = I.cat === 'Surprise me' ? pick(IM_CATS.slice(1)) : I.cat;
+  I.wcat = I.cat === 'Random' ? pick(IM_CATS.slice(1)) : I.cat;
   I.word = pick(DECKS[I.wcat].slice(1).filter(w => w.length < 16));
   I.imp = Math.floor(Math.random() * I.names.length); I.turn = 0; I.pick = -1;
 }
@@ -936,7 +936,7 @@ function packTiles() {
     b.onclick = e => { if (e.target.closest('.edit')) { P.edit = k; return go('pack'); } F.picked[F.picked.has('my:' + k) ? 'delete' : 'add']('my:' + k); b.classList.toggle('sel'); fhStartBtn(); };
     $('#fh-grid').prepend(b);
   });
-  const add = document.createElement('button'); add.className = 'deck add'; add.innerHTML = '<b>+ Your pack</b><small>Make your own deck</small>';
+  const add = document.createElement('button'); add.className = 'deck add'; add.innerHTML = '<b>+ Your pack</b><small>Type your own words</small>';
   add.onclick = () => { P.edit = -1; go('pack'); }; $('#fh-grid').prepend(add);
 }
 DECKS_GET = name => name.startsWith('my:') ? P.packs[+name.slice(3)]?.words ?? [] : DECKS[name].slice(1);

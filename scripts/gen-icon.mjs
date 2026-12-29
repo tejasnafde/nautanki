@@ -37,7 +37,7 @@ await p.setContent(`<!doctype html><link href="https://fonts.googleapis.com/css2
 <div style="position:absolute;inset:-400px;background:repeating-conic-gradient(from 4deg,#0000 0 9deg,#0000001c 9deg 18deg)"></div>
 <div style="position:relative;text-align:center;rotate:-4deg">
 <div style="font:400 190px/1 Shrikhand;color:#120d18;text-shadow:9px 9px 0 #ff2d78">Nautanki</div>
-<div style="font:400 44px/1 Anton;letter-spacing:.06em;text-transform:uppercase;color:#120d18;margin-top:26px">One phone. Full drama.</div></div>`, { waitUntil: 'networkidle' });
+<div style="font:400 44px/1 Anton;text-transform:uppercase;color:#120d18;margin-top:26px">Party games on one phone</div></div>`, { waitUntil: 'networkidle' });
 await p.evaluate(() => document.fonts.ready);
 await p.screenshot({ path: join(store, 'play-feature-1024x500.png') });
 await b.close();

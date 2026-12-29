@@ -38,9 +38,9 @@ export function butLine(who: Who, pair: [string, string]): string {
 }
 
 export function verdict(got: number): string {
-  if (got === 0) return 'Zero. Legendary, in its own way.';
-  if (got < 4) return 'Warming up. Blame the clues.';
-  if (got < 7) return 'Solid. The clue givers earned chai.';
-  if (got < 10) return 'On fire. Someone check for cheating.';
-  return 'Suspiciously good. Recount demanded.';
+  if (got === 0) return 'Not even one? Blame the clue givers.';
+  if (got < 4) return 'Slow round. It happens.';
+  if (got < 7) return 'Not bad.';
+  if (got < 10) return 'Good round. Hard to beat.';
+  return 'Too good. Did someone peek?';
 }

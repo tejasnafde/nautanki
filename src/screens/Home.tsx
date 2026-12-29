@@ -66,7 +66,7 @@ export function Home() {
             <Pop fit text={BRAND.name} shadow={C.pink} d={4} style={{ fontFamily: F.shri, fontSize: 52 * k, lineHeight: 64 * k, color: C.gold }} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
-            <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>One phone. Full drama.</Text>
+            <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>Party games on one phone</Text>
             {spicy ? <SpicyBadge /> : null}
           </View>
         </View>
@@ -75,18 +75,18 @@ export function Home() {
 
       {/* Cards share the height; on a short phone they keep their floor and the list scrolls. */}
       <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, marginTop: 8, marginHorizontal: -8 }} contentContainerStyle={{ flexGrow: 1, gap: 16, paddingTop: 8, paddingBottom: 10, paddingHorizontal: 8 }}>
-        <Card i={1} to="fh-decks" bg={C.gold} fg={C.ink} rot="-1.6deg" rays meta="2+ players · sideways" sub="Phone on your head. Friends shout clues. You guess."
+        <Card i={1} to="fh-decks" bg={C.gold} fg={C.ink} rot="-1.6deg" rays meta="2+ players · sideways" sub="Phone on your forehead. Friends give clues, you guess."
           title={<Text style={[name, { fontSize: 54 * k, lineHeight: 58 * k, color: C.ink }]}>Forehead</Text>}
           art={<Animated.View style={{ position: 'absolute', right: 22, top: '22%', width: 62, height: 104, borderRadius: 14, borderWidth: 5, borderColor: C.ink, backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center', gap: 7, transform: [{ rotate: nod.interpolate({ inputRange: [0, 1], outputRange: ['14deg', '34deg'] }) }] }}>
             <View style={{ width: 32, height: 7, borderRadius: 4, backgroundColor: C.ink }} /><View style={{ width: 32, height: 7, borderRadius: 4, backgroundColor: C.ink }} />
           </Animated.View>} />
-        <Card i={2} to="tb" bg={C.pink} fg={C.white} rot="1.3deg" meta="Any group" sub="Spin a number. Argue about it."
+        <Card i={2} to="tb" bg={C.pink} fg={C.white} rot="1.3deg" meta="Any group" sub="Spin a number, then argue."
           title={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <Text style={[name, { fontSize: 40 * k, lineHeight: 46 * k, color: C.white }]}>He's a</Text>
             <View style={{ transform: [{ rotate: '-7deg' }], marginTop: -8 * k }}><Pop text="10" shadow={C.ink} d={4} style={{ fontFamily: F.shri, fontSize: 58 * k, lineHeight: 64 * k, color: C.gold }} /></View>
             <Text style={[name, { fontSize: 40 * k, lineHeight: 46 * k, color: C.white }]}>but...</Text>
           </View>} />
-        <Card i={3} to="im-setup" bg={C.blue} fg={C.white} rot="-0.9deg" meta="3 to 10 players" sub="Everyone knows the word. Except one of you."
+        <Card i={3} to="im-setup" bg={C.blue} fg={C.white} rot="-0.9deg" meta="3 to 10 players" sub="Everyone knows the word except one of you."
           title={<Text style={[name, { fontSize: 54 * k, lineHeight: 58 * k, color: C.white }]}>Imposter</Text>}
           art={<View style={{ position: 'absolute', right: 16, top: 12, flexDirection: 'row', gap: 7 }}>
             {[0, 1, 2, 3].map((n) => n === 2
@@ -99,7 +99,7 @@ export function Home() {
 
       {firstRun ? (
         <Rise i={4} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingLeft: 16, paddingRight: 4, paddingVertical: 6, borderRadius: 18, backgroundColor: C.ink2 }}>
-          <Text style={{ flex: 1, fontFamily: F.b6, fontSize: 14, lineHeight: 18, color: C.cream }}><Text style={{ color: C.gold, fontFamily: F.b8 }}>First time? </Text>Start with Forehead. Nobody needs the rules explained.</Text>
+          <Text style={{ flex: 1, fontFamily: F.b6, fontSize: 14, lineHeight: 18, color: C.cream }}><Text style={{ color: C.gold, fontFamily: F.b8 }}>First time? </Text>Start with Forehead, it is the easiest to pick up.</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" hitSlop={8} onPress={() => save({ firstRun: false })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={18} /></Pressable>
         </Rise>
       ) : null}
@@ -114,7 +114,7 @@ function Sheet18({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   return (
     <Animated.View style={{ padding: 22, paddingBottom: 18 + ins.bottom, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: C.red, transform: [{ translateY: mix(v, 400, 0) }] }}>
       <Text style={{ fontFamily: F.anton, fontSize: 54, color: C.ink, textTransform: 'uppercase' }}>Spicy mode</Text>
-      <Text style={{ fontFamily: F.b7, fontSize: 16, lineHeight: 22, color: C.ink, marginTop: 8, marginBottom: 18 }}>For adults only. It adds cheekier "but" lines and a late-night deck. Suggestive, never explicit. No ads show while it is on, and the app keeps saying when it is on.</Text>
+      <Text style={{ fontFamily: F.b7, fontSize: 16, lineHeight: 22, color: C.ink, marginTop: 8, marginBottom: 18 }}>For adults only. It adds the After dark deck and cheekier "but" lines. They are suggestive, not explicit. No ads are shown while it is on, and a badge shows that it is on.</Text>
       <Btn label="I am 18 or older. Turn it on" bg={C.ink} fg={C.cream} size={21} onPress={onYes} />
       <Pressable accessibilityRole="button" onPress={onNo} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
         <Text style={{ fontFamily: F.b8, fontSize: 15, color: C.ink, textDecorationLine: 'underline' }}>Keep it family-friendly</Text>
@@ -139,13 +139,13 @@ export function NoAds() {
     <Screen bg={C.gold} style={{ alignItems: 'center' }}>
       <RaysFull />
       <View style={{ alignSelf: 'stretch' }}><IconBtn name="back" label="Back" color={C.ink} onPress={() => go('settings')} /></View>
-      <Rise><Text style={{ fontFamily: F.anton, fontSize: 104 * k, lineHeight: 106 * k, color: C.ink, textTransform: 'uppercase', textAlign: 'center', marginTop: 24 }}>No ads.{'\n'}Forever.</Text></Rise>
-      <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 17, lineHeight: 24, color: C.ink, textAlign: 'center', marginTop: 12 }}>{owned ? 'Done. The ads are gone for good. Thank you for keeping the drama going.' : 'Pay once and the ads are gone for good. It unlocks nothing else: every game is already free.'}</Text></Rise>
+      <Rise><Text style={{ fontFamily: F.anton, fontSize: 104 * k, lineHeight: 106 * k, color: C.ink, textTransform: 'uppercase', textAlign: 'center', marginTop: 24 }}>No more{'\n'}ads</Text></Rise>
+      <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 17, lineHeight: 24, color: C.ink, textAlign: 'center', marginTop: 12 }}>{owned ? 'The ads are gone for good. Thank you.' : 'Pay once and the ads are gone for good. Nothing else changes, every game is already free.'}</Text></Rise>
       <View style={{ flex: 1 }} />
       {note ? <Text style={{ fontFamily: F.b7, fontSize: 14, color: C.ink, marginBottom: 10, textAlign: 'center' }}>{note}</Text> : null}
       {owned ? <View style={{ alignSelf: 'stretch' }}><Btn label="Back to the games" bg={C.ink} fg={C.gold} onPress={() => go('home')} /></View> : (
         <Rise i={2} style={{ alignSelf: 'stretch' }}>
-          <Btn label={price ? `Remove ads · ${price}` : 'Store not reachable'} disabled={busy || !price} bg={C.ink} fg={C.gold} onPress={() => run(buyNoAds, 'Nothing was charged.')} />
+          <Btn label={price ? `Remove ads · ${price}` : "Can't reach the store"} disabled={busy || !price} bg={C.ink} fg={C.gold} onPress={() => run(buyNoAds, 'Nothing was charged.')} />
           <Pressable accessibilityRole="button" disabled={busy} onPress={() => run(restoreNoAds, 'No earlier purchase found on this account.')} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
             <Text style={{ fontFamily: F.b8, fontSize: 15, color: C.ink, textDecorationLine: 'underline' }}>Restore a purchase</Text>
           </Pressable>
@@ -236,7 +236,7 @@ export function Settings() {
           </View>
         ) : null}
       </Rise>
-      <Text style={{ marginTop: 18, textAlign: 'center', fontFamily: F.b6, fontSize: 13, color: 'rgba(255,244,220,0.4)' }}>{BRAND.name} {BRAND.version} · no account, no internet needed</Text>
+      <Text style={{ marginTop: 18, textAlign: 'center', fontFamily: F.b6, fontSize: 13, color: 'rgba(255,244,220,0.4)' }}>{BRAND.name} {BRAND.version} · works offline, no account</Text>
       </ScrollView>
       {ask18 ? (
         <Pressable onPress={() => setAsk18(false)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(18,13,24,0.82)', justifyContent: 'flex-end' }}>

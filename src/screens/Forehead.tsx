@@ -48,14 +48,14 @@ export function Decks() {
       <Rise i={3} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
         <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, opacity: 0.75 }}>Decks</Text>
         <Pressable accessibilityRole="button" hitSlop={10} onPress={() => { buzz('select'); save({ picked: all ? [] : decks.map(deckKey) }); }} style={{ minHeight: 44, justifyContent: 'center' }}>
-          <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, textDecorationLine: 'underline' }}>{all ? 'Clear' : 'Mix them all'}</Text>
+          <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, textDecorationLine: 'underline' }}>{all ? 'Clear' : 'Pick all'}</Text>
         </Pressable>
       </Rise>
       <Rise i={4} style={{ flex: 1, marginHorizontal: -20 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 150 + ins.bottom }}>
           <Pressable accessibilityRole="button" onPress={() => edit(null)} style={({ pressed }) => ({ width: '48.5%', height: 84, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed', borderColor: C.ink, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
             <Text style={{ fontFamily: F.anton, fontSize: 25, color: C.ink, textTransform: 'uppercase' }}>+ Your pack</Text>
-            <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: C.ink, opacity: 0.75 }}>Make your own deck</Text>
+            <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: C.ink, opacity: 0.75 }}>Type your own words</Text>
           </Pressable>
           {decks.map((d, k) => {
             const on = picked.includes(deckKey(d));
@@ -68,7 +68,6 @@ export function Decks() {
                 {d.key && d.key !== 'spicy' ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: on ? C.ink : C.cream, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: on ? C.cream : C.ink }}>Yours</Text></View> : null}
                 {d.key === 'spicy' ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: C.ink, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: C.red }}>18+</Text></View> : null}
                 {d.key && d.key !== 'spicy' ? <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${d.name}`} hitSlop={8} onPress={() => edit(d.key!.slice(3))} style={{ position: 'absolute', right: on ? 40 : 8, bottom: 6, minWidth: 40, height: 34, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: F.b8, fontSize: 12.5, color: on ? C.ink : d.color, textDecorationLine: 'underline' }}>Edit</Text></Pressable> : null}
-                {d.isNew ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: C.pink, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: C.white }}>New</Text></View> : null}
               </Pressable>
             );
           })}
@@ -320,7 +319,7 @@ export function Results() {
         <Animated.View style={{ alignSelf: 'flex-start', transform: [{ scale: land }] }}>
           <Pop text={String(n)} shadow={C.pink} d={7} style={{ fontFamily: F.shri, fontSize: 180 * k, lineHeight: 190 * k, color: C.gold, fontVariant: ['tabular-nums'] }} />
         </Animated.View>
-        <Text style={{ fontFamily: F.b8, fontSize: 17, color: C.cream, marginTop: 6 }}>{results.length ? `${got} got, ${results.length - got} passed` : 'No cards played'}</Text>
+        <Text style={{ fontFamily: F.b8, fontSize: 17, color: C.cream, marginTop: 6 }}>{results.length ? `${got} right, ${results.length - got} passed` : 'No cards played'}</Text>
         <Text style={{ fontFamily: F.b6, fontSize: 15, lineHeight: 20, color: C.mute, marginTop: 4 }}>{verdict(got)}</Text>
       </Animated.View>
       <View style={{ flex: 1 }}>
