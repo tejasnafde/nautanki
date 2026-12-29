@@ -9,21 +9,56 @@
     "android": {
       "package": "app.tn07.nautanki",
       "versionCode": 1,
-      "blockedPermissions": ["android.permission.RECORD_AUDIO", "android.permission.SYSTEM_ALERT_WINDOW", "android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE"]
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "ios": {
       "bundleIdentifier": "app.tn07.nautanki",
       "buildNumber": "1",
       "supportsTablet": false,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "plugins": [
       "expo-font",
       "expo-sqlite",
-      ["expo-splash-screen", { "backgroundColor": "#120d18" }],
-      ["expo-screen-orientation", { "initialOrientation": "PORTRAIT_UP" }],
-      ["expo-sensors", { "motionPermission": "Tilt the phone to answer in Forehead." }],
-      ["expo-audio", { "microphonePermission": false }]
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#120d18"
+        }
+      ],
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ],
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Tilt the phone to answer in Forehead."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ]
     ]
   }
 }

@@ -1,7 +1,9 @@
 // App state: which screen is showing, settings (saved on the phone) and the current game.
 import { create } from 'zustand';
 import type { Who } from './content/lines';
-import { SURPRISE, type Deal, type Pack } from './logic';
+import { showAd } from './ads';
+import { SURPRISE, adDue, reviewDue, type Deal, type Pack } from './logic';
+import { askForReview } from './review';
 import { getJSON, setJSON } from './storage';
 
 export type Route =
@@ -32,8 +34,11 @@ export interface Settings {
   tbOwn: boolean;
   /** The user's own packs. They never leave the phone. */
   packs: Pack[];
+  /** Finished rounds since install, and whether the review prompt was already asked for. */
+  roundsEver: number;
+  askedReview: boolean;
 }
-const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false, packs: [] };
+const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false, packs: [], roundsEver: 0, askedReview: false };
 
 export interface Imposter { cat: string; hint: boolean; deal: Deal | null; turn: number; pick: number }
 
@@ -66,8 +71,19 @@ export const useApp = create<State>((set, get) => ({
   im: { cat: SURPRISE, hint: true, deal: null, turn: 0, pick: -1 },
   editPack: null,
   go: (route) => set((s) => ({ route, nonce: s.nonce + 1 })),
-  // Leaving a results screen. The full-screen ad goes here (adDue in logic.ts) once ads are wired.
-  out: (dest) => get().go(dest),
+  // Leaving a results screen: the only place a full-screen ad or the review prompt may appear, and never both.
+  out: (dest) => {
+    const s = get();
+    if (adDue(s.rounds, s.adAt) && showAd(() => get().go(dest))) {
+      set({ adAt: s.rounds });
+      return;
+    }
+    s.go(dest);
+    if (reviewDue(s.settings.roundsEver, s.settings.askedReview, false)) {
+      s.save({ askedReview: true });
+      void askForReview();
+    }
+  },
   save: (p) => set((s) => {
     const settings = { ...s.settings, ...p };
     setJSON('settings', settings);
@@ -75,4 +91,8 @@ export const useApp = create<State>((set, get) => ({
   }),
 }));
 
-export const endRound = () => useApp.setState((s) => ({ rounds: s.rounds + 1 }));
+export const endRound = () => {
+  const s = useApp.getState();
+  useApp.setState({ rounds: s.rounds + 1 });
+  s.save({ roundsEver: s.settings.roundsEver + 1 });
+};

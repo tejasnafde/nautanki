@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DECKS, IMPOSTER_CATS } from './content/decks';
 import { BUTS, butLine, CHEERS } from './content/lines';
-import { adDue, allDecks, buildWords, packReady, parsePack, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
+import { adDue, allDecks, reviewDue, buildWords, packReady, parsePack, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
 
 // Small deterministic generator so failures repeat.
 function seeded(seed: number) {
@@ -101,6 +101,16 @@ describe('ads', () => {
     expect(adDue(2, 2)).toBe(false);
     expect(adDue(3, 2)).toBe(false);
     expect(adDue(4, 2)).toBe(true);
+  });
+});
+
+describe('review prompt', () => {
+  it('asks once, from the third finished round, never together with an ad', () => {
+    expect(reviewDue(2, false, false)).toBe(false);
+    expect(reviewDue(3, false, false)).toBe(true);
+    expect(reviewDue(3, false, true)).toBe(false);
+    expect(reviewDue(4, false, false)).toBe(true);
+    expect(reviewDue(9, true, false)).toBe(false);
   });
 });
 

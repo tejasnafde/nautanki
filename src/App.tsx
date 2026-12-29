@@ -13,6 +13,7 @@ import { PackEditor } from './screens/Pack';
 import { Home, Settings } from './screens/Home';
 import { Pass, Reveal, Setup, Talk, Vote } from './screens/Imposter';
 import { TenBut } from './screens/TenBut';
+import { initAds } from './ads';
 import { BACK_TO, LANDSCAPE, useApp, type Route } from './store';
 import { C } from './theme';
 
@@ -35,6 +36,8 @@ export default function App() {
     const lock = land ? ScreenOrientation.OrientationLock.LANDSCAPE : ScreenOrientation.OrientationLock.PORTRAIT_UP;
     void ScreenOrientation.lockAsync(lock).catch(() => {});
   }, [land]);
+
+  useEffect(() => { void initAds(); }, []);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {

@@ -80,6 +80,13 @@ export function adDue(rounds: number, adAt: number): boolean {
 }
 
 // --- 10 but ---
+// --- store review prompt ---
+export const REVIEW_AFTER_ROUNDS = 3;
+/** Ask once, on the way out of results after the third finished round ever, and never at the same moment as an ad. */
+export function reviewDue(roundsEver: number, asked: boolean, adNow: boolean): boolean {
+  return !asked && !adNow && roundsEver >= REVIEW_AFTER_ROUNDS;
+}
+
 /** 10 but has no results screen: a round is one spin per player, and never fewer than this many spins. */
 export const TENBUT_MIN_SPINS = 5;
 export const TENBUT_MIN_PLAYERS = 2;
