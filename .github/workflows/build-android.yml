@@ -1,0 +1,73 @@
+# Builds the Android app on GitHub's runners. Start it by hand from the Actions tab.
+# Logs and artifacts of a public repo are public: no step may print a secret, a config file or the environment.
+# The store bundle leaves here signed with the throwaway debug key. Sign it on the Mac with scripts/sign-aab.sh.
+name: build-android
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # APK for the test phone: Google's test ad units, never real ads.
+          - variant: apk
+            task: ":app:assembleRelease"
+            test_build: "1"
+            out: android/app/build/outputs/apk/release/app-release.apk
+          # Store bundle: real ad units.
+          - variant: aab
+            task: ":app:bundleRelease"
+            test_build: ""
+            out: android/app/build/outputs/bundle/release/app-release.aab
+    env:
+      EXPO_PUBLIC_TEST_BUILD: ${{ matrix.test_build }}
+      EXPO_NO_TELEMETRY: "1"
+      CI: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      # The Mac never runs npm, so the lockfile can lag behind package.json. Then install and hand the new lockfile back.
+      - name: Install
+        run: npm ci || npm install
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      # Public values, kept out of git all the same. Without them the app builds with telemetry off.
+      - name: Firebase config
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+          GSP: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST_B64 }}
+        run: |
+          if [ -n "$GSJ" ]; then printf '%s' "$GSJ" | base64 -d > google-services.json; fi
+          if [ -n "$GSP" ]; then printf '%s' "$GSP" | base64 -d > GoogleService-Info.plist; fi
+      - name: Prebuild
+        run: npx expo prebuild -p android --clean --no-install
+      - name: Gradle
+        working-directory: android
+        run: ./gradlew --no-daemon -PreactNativeArchitectures=armeabi-v7a,arm64-v8a -Pandroid.enableMinifyInReleaseBuilds=false ${{ matrix.task }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nautanki-${{ matrix.variant }}
+          path: ${{ matrix.out }}
+          if-no-files-found: error
+          retention-days: 7
+      - if: matrix.variant == 'apk'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-lock
+          path: package-lock.json
+          retention-days: 7
