@@ -1,5 +1,6 @@
 # Runs on dock (Windows) under the shared lock. Sent and started by scripts/dock.sh.
-# __MODE__ is "check" (install, typecheck, tests) or "apk" (the same, then an Android release APK).
+# __MODE__ is "check" (install, typecheck, tests), "apk" (the same, then an Android release APK for a
+# test phone) or "aab" (the APK and a store bundle, both for 32 and 64 bit ARM phones).
 # Everything lives on D: (D:\a\pp and the shared D:\a caches); C: has little room.
 $ErrorActionPreference = 'Continue'
 [System.Diagnostics.Process]::GetCurrentProcess().PriorityClass = 'BelowNormal'
@@ -40,7 +41,7 @@ $tsc = $LASTEXITCODE; L "tsc exit $tsc"
 cmd /c "npx vitest run --maxWorkers=2 2>&1" | ForEach-Object { L $_ }
 $vit = $LASTEXITCODE; L "vitest exit $vit"
 if ($tsc -ne 0 -or $vit -ne 0) { Fail 'check-failed' }
-if ($mode -ne 'apk') { L 'gate exit ok'; Get-Content $log -Tail 25; exit 0 }
+if ($mode -eq 'check') { L 'gate exit ok'; Get-Content $log -Tail 25; exit 0 }
 
 $env:NODE_ENV = 'production'
 cmd /c "npx expo prebuild -p android --clean --no-install 2>&1" | ForEach-Object { L $_ }
@@ -68,7 +69,8 @@ allprojects {
 }
 '@
 # Three runs, each with a fresh JVM, so one step's memory is gone before the next starts.
-$common = '-I D:\a\pp-init.gradle --no-daemon --priority low "-Pkotlin.compiler.execution.strategy=in-process" "-PreactNativeArchitectures=arm64-v8a" "-Pandroid.enableMinifyInReleaseBuilds=false"'
+$abis = if ($mode -eq 'aab') { 'armeabi-v7a,arm64-v8a' } else { 'arm64-v8a' }
+$common = '-I D:\a\pp-init.gradle --no-daemon --priority low "-Pkotlin.compiler.execution.strategy=in-process" "-PreactNativeArchitectures=' + $abis + '" "-Pandroid.enableMinifyInReleaseBuilds=false"'
 cmd /c "gradlew.bat $common --max-workers=1 :app:createBundleReleaseJsAndAssets 2>&1" | ForEach-Object { L $_ }
 L "bundle exit $LASTEXITCODE $(Get-Date)"; if ($LASTEXITCODE -ne 0) { Fail 'js-bundle' }
 cmd /c "gradlew.bat $common --max-workers=2 :app:mergeReleaseNativeLibs 2>&1" | ForEach-Object { L $_ }
@@ -79,5 +81,13 @@ L "gradle exit $LASTEXITCODE $(Get-Date)"; if ($LASTEXITCODE -ne 0) { Fail 'asse
 $apk = Get-ChildItem app\build\outputs\apk\release\*.apk | Select-Object -First 1
 Copy-Item $apk.FullName "D:\a\nautanki-$head.apk" -Force
 L "apk D:\a\nautanki-$head.apk $($apk.Length)"
+if ($mode -eq 'aab') {
+  cmd /c "gradlew.bat $common --max-workers=1 :app:bundleRelease 2>&1" | ForEach-Object { L $_ }
+  L "bundle-aab exit $LASTEXITCODE $(Get-Date)"; if ($LASTEXITCODE -ne 0) { Fail 'aab' }
+  # Unsigned for the store: scripts/sign-aab.sh signs it on the Mac with the upload key.
+  $aab = Get-ChildItem app\build\outputs\bundle\release\*.aab | Select-Object -First 1
+  Copy-Item $aab.FullName "D:\a\nautanki-$head.aab" -Force
+  L "aab D:\a\nautanki-$head.aab $($aab.Length)"
+}
 L 'gate exit ok'
 Get-Content $log -Tail 12
