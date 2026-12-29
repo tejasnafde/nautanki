@@ -207,7 +207,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 #tb .bar{width:100%;position:relative}
 #tb .seg{width:246px;margin:0 auto}
 #tb .seg button.sel{background:#fff;color:var(--pink)}
-.tb-line{position:relative;font-weight:800;font-size:38px;margin-top:22px;letter-spacing:-.01em}
+.tb-line{position:relative;font-weight:800;font-size:38px;margin-top:8px;letter-spacing:-.01em}
 #tb-n{position:relative;font-size:270px;line-height:1;height:270px;margin-top:-10px;color:var(--gold);text-shadow:8px 8px 0 var(--ink);font-variant-numeric:tabular-nums}
 #tb-n.roll{animation:roll var(--d,60ms) linear}
 @keyframes roll{from{transform:translateY(-38%) scaleY(1.25);opacity:.25;filter:blur(5px)}}
@@ -311,6 +311,38 @@ body.mob #phone{border-radius:0;box-shadow:none}
 #im-reveal.done #rv-more{display:block;animation:rise .5s var(--expo) both}
 #im-reveal.done #rv-acts{display:flex;animation:rise .5s var(--expo) .15s both}
 
+/* ---------- additions after the owner's review: packs, spicy mode, remove ads, feedback ---------- */
+.deck.add{background:none;border:3px dashed var(--ink);color:var(--ink)}
+.deck .yours{position:absolute;top:-8px;left:10px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--ink);color:var(--gold);rotate:-4deg}
+.deck .edit{position:absolute;right:6px;bottom:4px;width:40px;height:40px;display:grid;place-items:center;font-weight:800;font-size:12px;text-decoration:underline;color:inherit}
+#pack{--bg:var(--gold);color:var(--ink)}
+#pack input,#pack textarea{width:100%;border-radius:18px;background:var(--ink);color:var(--cream);padding:14px 16px;font:inherit;font-weight:700;font-size:17px;border:0;outline:0;-webkit-user-select:text;user-select:text}
+#pack textarea{flex:1;resize:none;line-height:1.5;margin-bottom:12px}
+#pack textarea::placeholder{color:#fff4dc55}
+#pk-n{font-weight:800;font-size:14px;margin:0 0 12px}
+#pack .row2{display:flex;gap:12px}
+#noads{--bg:var(--gold);color:var(--ink);align-items:center;text-align:center}
+#noads .rays{width:1100px;height:1100px;left:50%;top:40%;margin:-550px}
+#noads h1{position:relative;font-size:112px;margin-top:70px}
+#noads p{position:relative;font-weight:700;font-size:17px;line-height:1.4;margin-top:14px;text-wrap:balance}
+#noads .btn{position:relative;width:100%;background:var(--ink);color:var(--gold)}
+#noads .lnk,.lnk{position:relative;min-height:44px;font-weight:800;font-size:15px;text-decoration:underline}
+.spicy{display:none;padding:3px 10px;border-radius:99px;background:var(--red);color:var(--ink);font-weight:800;font-size:12px;rotate:-3deg}
+body.spicy-on .spicy{display:inline-block}
+#spice{position:absolute;inset:0;z-index:8;display:none;align-items:flex-end;background:#120d18d0}
+#spice.on{display:flex}
+#spice>div{width:100%;padding:26px 20px 26px;border-radius:30px 30px 0 0;background:var(--red);color:var(--ink);animation:sheet .45s var(--expo)}
+@keyframes sheet{from{transform:translateY(100%)}}
+#spice h2{font-size:56px}
+#spice p{font-weight:700;font-size:16px;line-height:1.4;margin:10px 0 18px}
+#spice .btn{width:100%;background:var(--ink);color:var(--cream);font-size:22px}
+#tb-step{position:relative;display:flex;align-items:center;gap:2px;height:36px;margin-top:10px;padding:0 4px;border-radius:99px;background:#00000030;font-weight:800;font-size:14px}
+#tb-step button{width:34px;height:36px;font-size:20px;font-weight:800}
+#tb-step span{min-width:84px;text-align:center}
+#settings{overflow-y:auto;scrollbar-width:none}
+#settings>*{flex:none}
+.price{margin-left:auto;margin-right:8px;font-weight:800;color:var(--gold)}
+
 /* ---------- settings ---------- */
 #settings .list{margin-top:18px;border-radius:24px;background:var(--ink2);overflow:hidden}
 #settings .tog,#settings .rowlink{margin:0;padding:0 18px;min-height:62px;font-size:17px;font-weight:700;border-bottom:1.5px solid var(--ink)}
@@ -351,7 +383,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
 <!-- HOME -->
 <section class="s" id="home">
   <div class="bar in" style="align-items:flex-start">
-    <div style="flex:1"><h1 class="mark shri">Nautanki</h1><p class="tag">One phone. Full drama.</p></div>
+    <div style="flex:1"><h1 class="mark shri">Nautanki</h1><p class="tag">One phone. Full drama. <span class="spicy">Spicy on</span></p></div>
     <button class="ic" data-go="settings" aria-label="Settings" style="background:var(--ink2)"><svg class="i"><use href="#i-set"/></svg></button>
   </div>
   <div class="games">
@@ -421,6 +453,7 @@ body.mob #phone{border-radius:0;box-shadow:none}
   <div id="rs-l"><div id="rs-n" class="shri num in">0</div><div id="rs-sub" class="in" style="--i:2"></div><div id="rs-v" class="in" style="--i:3"></div></div>
   <div id="rs-r"><ul id="chips"></ul>
     <div class="acts in" style="--i:5"><button class="btn" id="rs-next" style="flex:1">Next player</button><button class="btn ghost" id="rs-decks" style="background:var(--ink2)">Decks</button><button class="ic" id="rs-home" aria-label="Home"><svg class="i"><use href="#i-home"/></svg></button></div>
+    <button class="lnk in" style="--i:6;align-self:flex-end;font-size:13px;opacity:.6;min-height:32px;margin-bottom:-14px" data-go="noads">Remove ads forever</button>
   </div>
 </section>
 
@@ -436,7 +469,8 @@ body.mob #phone{border-radius:0;box-shadow:none}
   <i class="rays"></i>
   <div class="bar in"><button class="ic" id="tb-back" aria-label="Back" style="position:absolute;left:0"><svg class="i"><use href="#i-back"/></svg></button>
     <div class="seg" id="tb-who"><button class="sel">He's</button><button>She's</button><button>They're</button></div></div>
-  <div class="tb-line in" style="--i:1"><span id="tb-s">He's</span> a</div>
+  <div id="tb-step" class="in" style="--i:1"><button id="tb-minus" aria-label="One player fewer">-</button><span><b id="tb-pl">5</b> playing</span><button id="tb-plus" aria-label="One player more">+</button></div>
+  <div class="tb-line in" style="--i:1"><span id="tb-s">He's</span> a <span class="spicy" style="vertical-align:middle">Spicy</span></div>
   <div id="tb-n" class="shri in" style="--i:2">?</div>
   <div class="tb-but shri in" style="--i:3">but...</div>
   <div id="tb-card" class="in" style="--i:4"><button id="tb-ask" class="press">Stuck? Give us a "but"</button></div>
@@ -508,12 +542,47 @@ body.mob #phone{border-radius:0;box-shadow:none}
     <div class="tog"><span>Forehead round</span><div class="seg" id="set-secs"><button data-v="30">30</button><button data-v="60" class="sel">60</button><button data-v="90">90</button></div></div>
   </div>
   <div class="list in" style="--i:2">
+    <button class="tog" id="set-spicy"><span>Spicy mode <small style="opacity:.6">18+</small></span><i class="sw"></i></button>
+    <button class="rowlink" data-go="noads">Remove ads forever<span class="price">&#8377;150</span><svg class="i"><use href="#i-back"/></svg></button>
+  </div>
+  <div class="list in" style="--i:3">
+    <button class="rowlink">Send feedback<svg class="i"><use href="#i-back"/></svg></button>
+    <button class="rowlink">Report a problem<svg class="i"><use href="#i-back"/></svg></button>
+    <button class="rowlink">Rate the app<svg class="i"><use href="#i-back"/></svg></button>
     <button class="rowlink">How to play<svg class="i"><use href="#i-back"/></svg></button>
     <button class="rowlink">Privacy and ad choices<svg class="i"><use href="#i-back"/></svg></button>
-    <button class="rowlink">Rate the app<svg class="i"><use href="#i-back"/></svg></button>
   </div>
-  <div class="adnote in" style="--i:3">Ads keep this free. You get one after every second round, on the way out of the results. Never in the middle of a game.</div>
-  <div class="ver in" style="--i:4">Version 1.0 · no account, no internet needed</div>
+  <div class="adnote in" style="--i:4">Ads keep this free. You get one after every second round, on the way out of the results. Never in the middle of a game.</div>
+  <div class="ver in" style="--i:5;padding-top:16px">Nautanki 1.0 · no account, no internet needed</div>
+  <div id="spice"><div>
+    <h2 class="anton">Spicy mode</h2>
+    <p>For adults only. It adds cheekier "but" lines and a late-night deck. Suggestive, never explicit. No ads show during or after spicy rounds, and the app keeps saying when it is on.</p>
+    <button class="btn" id="spice-yes">I am 18 or older. Turn it on</button>
+    <button class="lnk" id="spice-no" style="width:100%;margin-top:8px">Keep it family-friendly</button>
+  </div></div>
+</section>
+
+<!-- REMOVE ADS: reached from Settings and from a quiet link on results. Never a pop-up. -->
+<section class="s" id="noads">
+  <i class="rays"></i>
+  <button class="ic xbtn" data-go="settings" aria-label="Back" style="top:58px;left:20px"><svg class="i"><use href="#i-back"/></svg></button>
+  <h1 class="anton in">No ads.<br>Forever.</h1>
+  <p class="in" style="--i:1">Pay once and the ads are gone on this account for good. It unlocks nothing else: every game is already free.</p>
+  <div style="flex:1"></div>
+  <button class="btn in" style="--i:2" id="na-buy">Remove ads · &#8377;150</button>
+  <button class="lnk in" style="--i:3;margin-top:10px">Restore a purchase</button>
+  <p class="in" style="--i:3;font-size:13px;opacity:.7;margin-top:0">The price shown is the store's own, in your currency. The offer hides itself if the store cannot be reached.</p>
+</section>
+
+<!-- CUSTOM PACK EDITOR -->
+<section class="s" id="pack">
+  <div class="bar in"><button class="ic" data-go="fh-decks" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1 class="anton" id="pk-h">New pack</h1></div>
+  <div class="lbl in" style="--i:1">Pack name</div>
+  <input class="in" style="--i:1" id="pk-name" maxlength="18" placeholder="Office gossip">
+  <div class="lbl in" style="--i:2">Cards, one per line. Type them or paste a list.</div>
+  <textarea class="in" style="--i:2" id="pk-words" placeholder="Rohit's driving&#10;Monday standup&#10;The broken coffee machine"></textarea>
+  <div id="pk-n" class="in" style="--i:3"></div>
+  <div class="row2 in" style="--i:4"><button class="btn" id="pk-save" style="flex:1;background:var(--ink);color:var(--gold)" disabled>Save pack</button><button class="btn ghost" id="pk-del">Delete</button></div>
 </section>
 
 </div></div></div>
@@ -534,16 +603,14 @@ const DECKS = {
   'Food': ['#ff9f1c', 'Biryani','Pani puri','Vada pav','Dosa','Momos','Chole bhature','Maggi','Samosa','Jalebi','Gulab jamun','Masala chai','Filter coffee'],
   'Animals': ['#48c6ff', 'Elephant','Giraffe','Penguin','Kangaroo','Peacock','Crocodile','Octopus','Sloth','Cobra','Camel','Mosquito','Chameleon'],
   'Desi life': ['#ff7a4d', 'Aunty asking about marriage','Jugaad','Chai tapri','Power cut','Shaadi DJ','Pressure cooker whistle','Sharma ji ka beta','Mummy ki chappal','Free dhaniya','Society WhatsApp group','Plastic bag inside plastic bag','Cricket in the gully'],
-  'Bigg Boss': ['#f08bff', 'Weekend Ka Vaar','Nomination','Eviction','Captaincy task','Confession room','Secret room','Wild card entry','Ration task','Kitchen fight','Grand finale'],
-  'Brands': ['#2dd4bf', 'Amul','Zomato','Parle-G','Royal Enfield','Fevicol','Paytm','Haldiram','Frooti','Boroline','Hajmola','Nirma','Rasna'],
   'Jobs': ['#7fb0ff', 'Dabbawala','Astronaut','Influencer','Chartered accountant','Wedding planner','Stand-up comedian','Astrologer','Cricket umpire','Traffic police','News anchor','Bollywood stuntman','Pandit'],
-  'Kids cartoons': ['#ffe14d', 'Chhota Bheem','Doraemon','Shin-chan','Tom and Jerry','Motu Patlu','Ninja Hattori','Oggy and the Cockroaches','Shaktimaan','Pikachu','Scooby-Doo','Mowgli','Minions'],
   'Places': ['#ff7b7b', 'Taj Mahal','Goa','Mumbai local','Kerala backwaters','Leh Ladakh','Varanasi','Bangalore traffic','Railway station','Petrol pump','Cricket stadium','Eiffel Tower','Mount Everest'],
 };
 const IM_CATS = ['Surprise me', 'Food', 'Bollywood', 'Cricket', 'Places', 'Animals', 'Jobs'];
 const BUTS = [['claps when the plane lands', 'clap when the plane lands'], ['puts ketchup on biryani', 'put ketchup on biryani'], ['replies "k" to long messages', 'reply "k" to long messages'], ['has 47 unheard voice notes', 'have 47 unheard voice notes'], ['talks through the whole movie', 'talk through the whole movie'], ['double dips the pani puri', 'double dip the pani puri'], ['never returns the tiffin box', 'never return the tiffin box'], ['bargains at the mall', 'bargain at the mall'], ['sings louder than the shaadi DJ', 'sing louder than the shaadi DJ'], ['forwards every good morning message', 'forward every good morning message'], ['says "actually" before every sentence', 'say "actually" before every sentence'], ['honks at red lights', 'honk at red lights']];
 
-const S = { sound: true, buzz: true, secs: 60, rounds: 0, adAt: 0, first: true };
+let DECKS_GET = name => DECKS[name].slice(1);
+const S = { noAds: false, sound: true, buzz: true, secs: 60, rounds: 0, adAt: 0, first: true };
 let cur = '', timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
@@ -579,7 +646,8 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 
 // Ad rule: one full-screen ad after every second finished round, only when leaving a results screen.
 function out(dest) {
-  if (S.rounds > 0 && S.rounds % 2 === 0 && S.adAt !== S.rounds) {
+  // No ad once ads are bought off, and none while spicy mode is on.
+  if (!S.noAds && !document.body.classList.contains('spicy-on') && S.rounds > 0 && S.rounds % 2 === 0 && S.adAt !== S.rounds) {
     S.adAt = S.rounds;
     const ad = $('#ad'), land = $('#' + cur).hasAttribute('data-land');
     ad.toggleAttribute('data-land', land);
@@ -627,7 +695,7 @@ Object.entries(DECKS).forEach(([name, [c]], k) => {
 });
 function fhStartBtn() {
   const n = F.picked.size, b = $('#fh-start');
-  b.disabled = !n; b.textContent = n ? `Start · ${n * 40} cards` : 'Pick a deck';
+  b.disabled = !n; b.textContent = n ? `Start · ${[...F.picked].reduce((t, d) => t + (d.startsWith('my:') ? DECKS_GET(d).length : 40), 0)} cards` : 'Pick a deck';
   $('#fh-all').textContent = n === Object.keys(DECKS).length ? 'Clear' : 'Mix them all';
 }
 $('#fh-all').onclick = () => {
@@ -639,7 +707,7 @@ function secs(v) { S.secs = +v; $$('#fh-secs button,#set-secs button').forEach(b
 $$('#fh-secs button,#set-secs button').forEach(b => b.onclick = () => secs(b.dataset.v));
 function fhPrep() {
   if (!F.picked.size) { F.picked = new Set(['Bollywood', 'Cricket', 'Desi life']); $$('.deck').forEach(b => b.classList.toggle('sel', F.picked.has(b.dataset.d))); fhStartBtn(); }
-  F.words = shuffle([...F.picked].flatMap(d => DECKS[d].slice(1))); F.i = 0; F.res = [];
+  F.words = shuffle([...F.picked].flatMap(d => DECKS_GET(d))); F.i = 0; F.res = [];
 }
 $('#fh-start').onclick = () => { fhPrep(); go('fh-ready'); };
 $('#fh-ready').onclick = e => { if (!e.target.closest('.xbtn')) go('fh-count'); };
@@ -717,10 +785,11 @@ $('#rs-home').onclick = () => out('home');
 
 // ---- 10 but ----
 const T = { busy: false, t0: 0, raf: 0, spins: 0, HOLD: 650 };
+// One round of 10 but = one spin per player, never fewer than 5 spins. The ad can still only show on the way out.
 const rand10 = () => Math.floor(Math.random() * 10) + 1;
 $$('#tb-who button').forEach(b => b.onclick = () => { $$('#tb-who button').forEach(x => x.classList.toggle('sel', x === b)); $('#tb-s').textContent = b.textContent; });
 function tbSpin() {
-  T.busy = true; T.spins++;
+  T.busy = true; if (++T.spins >= Math.max(5, tbPlayers)) { T.spins = 0; S.rounds++; adInfo(); }
   const n = $('#tb-n'), fin = rand10(), sec = $('#tb');
   n.className = 'shri'; sec.classList.remove('landed'); $('#tb-sub').textContent = 'Spinning...'; tbAsk(false);
   (function tick(d) {
@@ -762,9 +831,8 @@ function tbAsk(show) {
   if (!show) $('#tb-ask').onclick = () => { tbAsk(true); beep(520, 80, 'triangle'); };
   else $('#tb-line2').onclick = () => tbAsk(true);
 }
-enter.tb = () => { T.spins = 0; T.busy = false; $('#tb-n').textContent = '?'; $('#tb-n').className = 'shri in'; $('#tb').classList.remove('landed'); $('#tb-sub').textContent = 'Hold to spin'; tbAsk(false); };
-// A 10-but session of 5 or more spins counts as one round for the ad rule; the ad can only show on the way out.
-$('#tb-back').onclick = () => { if (T.spins >= 5) S.rounds++; out('home'); };
+enter.tb = () => { T.busy = false; $('#tb-n').textContent = '?'; $('#tb-n').className = 'shri in'; $('#tb').classList.remove('landed'); $('#tb-sub').textContent = 'Hold to spin'; tbAsk(false); };
+$('#tb-back').onclick = () => out('home');
 
 // ---- imposter ----
 const I = { names: ['Aarav', 'Meera', 'Kabir', 'Zoya', 'Rohan'], cat: 'Surprise me', hint: true, word: '', wcat: '', imp: 0, turn: 0, pick: -1, tick: 0 };
@@ -858,10 +926,39 @@ $('#rv-again').onclick = () => out(() => { deal(); go('im-pass'); });
 $('#rv-players').onclick = () => out('im-setup');
 $('#rv-home').onclick = () => out('home');
 
+// ---- additions: custom packs, spicy mode, remove ads, player stepper ----
+const P = { packs: [{ name: 'Office gossip', words: ["Rohit's driving", 'Monday standup', 'The broken coffee machine', 'Reply all', 'Friday biryani', 'The 6pm meeting', 'Appraisal season', 'Team outing'] }], edit: -1, MIN: 5 };
+function packTiles() {
+  $$('.deck.mine,.deck.add').forEach(b => b.remove());
+  P.packs.forEach((pk, k) => {
+    const b = document.createElement('button'); b.className = 'deck mine' + (F.picked.has('my:' + k) ? ' sel' : ''); b.style.setProperty('--c', '#fff4dc');
+    b.innerHTML = `<span class="yours">Yours</span><b>${pk.name}</b><small>${pk.words.length} cards</small><svg class="i"><use href="#i-tick"/></svg><span class="edit">Edit</span>`;
+    b.onclick = e => { if (e.target.closest('.edit')) { P.edit = k; return go('pack'); } F.picked[F.picked.has('my:' + k) ? 'delete' : 'add']('my:' + k); b.classList.toggle('sel'); fhStartBtn(); };
+    $('#fh-grid').prepend(b);
+  });
+  const add = document.createElement('button'); add.className = 'deck add'; add.innerHTML = '<b>+ Your pack</b><small>Make your own deck</small>';
+  add.onclick = () => { P.edit = -1; go('pack'); }; $('#fh-grid').prepend(add);
+}
+DECKS_GET = name => name.startsWith('my:') ? P.packs[+name.slice(3)]?.words ?? [] : DECKS[name].slice(1);
+enter['fh-decks'] = packTiles;
+const pkWords = () => [...new Set($('#pk-words').value.split('\n').map(w => w.trim()).filter(Boolean))];
+function pkCount() { const n = pkWords().length, ok = n >= P.MIN && $('#pk-name').value.trim(); $('#pk-n').textContent = n ? `${n} card${n > 1 ? 's' : ''}` + (n < P.MIN ? `. Add ${P.MIN - n} more to play.` : '. Stays on this phone only.') : 'No cards yet. A pack needs at least 5.'; $('#pk-save').disabled = !ok; }
+enter.pack = () => { const pk = P.packs[P.edit]; $('#pk-h').textContent = pk ? 'Edit pack' : 'New pack'; $('#pk-name').value = pk?.name ?? ''; $('#pk-words').value = pk?.words.join('\n') ?? ''; $('#pk-del').style.display = pk ? '' : 'none'; pkCount(); };
+$('#pk-name').oninput = $('#pk-words').oninput = pkCount;
+$('#pk-save').onclick = () => { const pk = { name: $('#pk-name').value.trim(), words: pkWords() }; if (P.edit < 0) P.packs.push(pk); else P.packs[P.edit] = pk; go('fh-decks'); };
+$('#pk-del').onclick = () => { F.picked.delete('my:' + P.edit); P.packs.splice(P.edit, 1); go('fh-decks'); };
+$('#set-spicy').onclick = e => { const t = e.currentTarget; if (t.classList.contains('on')) { t.classList.remove('on'); document.body.classList.remove('spicy-on'); } else $('#spice').classList.add('on'); };
+$('#spice-yes').onclick = () => { $('#spice').classList.remove('on'); $('#set-spicy').classList.add('on'); document.body.classList.add('spicy-on'); layout(); };
+$('#spice-no').onclick = () => $('#spice').classList.remove('on');
+$('#na-buy').onclick = () => { $('#na-buy').textContent = 'Thank you. Ads are off'; $('#na-buy').disabled = true; S.noAds = true; };
+let tbPlayers = 5;
+const tbStep = d => { tbPlayers = Math.max(2, Math.min(20, tbPlayers + d)); $('#tb-pl').textContent = tbPlayers; };
+$('#tb-minus').onclick = () => tbStep(-1); $('#tb-plus').onclick = () => tbStep(1);
+
 // ---- review panel ----
-const NAV = [['App', ['home', 'Home (first run tip on)'], ['settings', 'Settings'], ['ad', 'Full-screen ad slot']],
-  ['Forehead', ['fh-decks', 'Decks and round length'], ['fh-ready', 'Put it on your forehead'], ['fh-count', 'Countdown 3 2 1 GO'], ['fh-play', 'Play: word, got it, pass'], ['fh-results', 'Results']],
-  ["He's a 10 but...", ['tb', 'Hold to spin']],
+const NAV = [['App', ['home', 'Home (first run tip on)'], ['settings', 'Settings: spicy, feedback (new)'], ['noads', 'Remove ads (new)'], ['ad', 'Full-screen ad slot']],
+  ['Forehead', ['fh-decks', 'Decks, round length, your packs'], ['pack', 'Pack editor (new)'], ['fh-ready', 'Put it on your forehead'], ['fh-count', 'Countdown 3 2 1 GO'], ['fh-play', 'Play: word, got it, pass'], ['fh-results', 'Results']],
+  ["He's a 10 but...", ['tb', 'Hold to spin, players stepper']],
   ['Imposter', ['im-setup', 'Players and category'], ['im-pass', 'Pass and peek'], ['im-talk', 'Discuss timer'], ['im-vote', 'Vote'], ['im-reveal', 'Reveal']]];
 $('#nav').innerHTML = NAV.map(([h, ...l]) => `<h3>${h}</h3>` + l.map(([id, t]) => `<a data-j="${id}">${t}</a>`).join('')).join('');
 function jump(id) {
