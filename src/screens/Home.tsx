@@ -9,6 +9,7 @@ import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, Spi
 import * as Clipboard from 'expo-clipboard';
 import * as Device from 'expo-device';
 import * as StoreReview from 'expo-store-review';
+import { adChoicesNeeded, showAdChoices } from '../ads';
 
 /** Loops 0 to 1 and back with a pause: the small movements in the card art. */
 function useNod(period: number) {
@@ -167,6 +168,8 @@ export function Settings() {
   const save = useApp((s) => s.save);
   const [noMail, setNoMail] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [adChoices, setAdChoices] = useState(false);
+  useEffect(() => { void adChoicesNeeded().then(setAdChoices); }, []);
   const [ask18, setAsk18] = useState(false);
   const price = useApp((s) => s.price);
   const row = { paddingHorizontal: 18, minHeight: 62, borderBottomWidth: 1.5, borderBottomColor: C.ink } as const;
@@ -213,6 +216,12 @@ export function Settings() {
         {STORE_URL ? (
           <Pressable accessibilityRole="button" onPress={() => { void Linking.openURL(STORE_URL).catch(() => {}); }} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
             <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.cream }}>Rate the app</Text>
+            <Icon name="next" size={18} color={C.mute} />
+          </Pressable>
+        ) : null}
+        {adChoices && !settings.noAds ? (
+          <Pressable accessibilityRole="button" onPress={showAdChoices} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+            <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.cream }}>Ad choices</Text>
             <Icon name="next" size={18} color={C.mute} />
           </Pressable>
         ) : null}

@@ -28,7 +28,8 @@ function finish(): void {
 function preload(): void {
   if (!mod) return;
   loaded = false;
-  ad = mod.InterstitialAd.createForAdRequest(UNIT);
+  // Non-personalized only: chosen by the app's content and general area, as the privacy policy says.
+  ad = mod.InterstitialAd.createForAdRequest(UNIT, { requestNonPersonalizedAdsOnly: true });
   ad.addAdEventListener(mod.AdEventType.LOADED, () => { loaded = true; });
   ad.addAdEventListener(mod.AdEventType.CLOSED, () => { finish(); preload(); });
   ad.addAdEventListener(mod.AdEventType.ERROR, () => { loaded = false; finish(); });
@@ -62,4 +63,16 @@ export function showAd(done: () => void): boolean {
   loaded = false;
   ad.show().catch(() => finish());
   return true;
+}
+
+/** True where Google's consent form applies (for example the EEA and the UK): Settings must then offer a way back to it. */
+export async function adChoicesNeeded(): Promise<boolean> {
+  if (!mod) return false;
+  const info = await mod.AdsConsent.getConsentInfo().catch(() => null);
+  return info?.privacyOptionsRequirementStatus === mod.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED;
+}
+
+/** Opens Google's form so the player can change the consent answer. */
+export function showAdChoices(): void {
+  void mod?.AdsConsent.showPrivacyOptionsForm().catch(() => {});
 }
