@@ -21,8 +21,24 @@ const extra = (Constants.expoConfig?.extra ?? {}) as { firebase?: boolean; testT
 /** True only in a build made with APP_TEST_TOOLS=1. Shows the test crash row in Settings. */
 export const TEST_TOOLS = extra.testTools === true;
 
+/**
+ * true: where Google's consent form applies (EEA, UK, Switzerland), Analytics and Crashlytics stay off until
+ * the player has answered it and allowed storage on the device. Everywhere else they start at once.
+ * false: they start at launch everywhere. This is the only switch; ads.ts reports the answer either way.
+ */
+const WAIT_FOR_CONSENT = true;
+
 let fb: Firebase | null = null;
 let started = false;
+
+/** ads.ts calls this once the consent answer is known, and again when the player changes it. Firebase remembers it. */
+export function setTelemetryConsent(allowed: boolean): void {
+  if (!fb) return;
+  const on = allowed || !WAIT_FOR_CONSENT;
+  void fb.am.setAnalyticsCollectionEnabled(fb.a, on).catch(() => {});
+  // Development builds send no crash reports, unless they were made to test exactly that.
+  void fb.cm.setCrashlyticsCollectionEnabled(fb.c, on && (!__DEV__ || TEST_TOOLS)).catch(() => {});
+}
 
 /** Call once, before the first screen. */
 export function initTelemetry(): void {
@@ -38,8 +54,9 @@ export function initTelemetry(): void {
       // getCrashlytics also sets the global handler (ErrorUtils) for unhandled JS errors. It records
       // the error, then calls the handler that was there before. A second handler here would report twice.
       fb = { am, cm, a: am.getAnalytics(), c: cm.getCrashlytics() };
-      // Development builds send no crash reports, unless they were made to test exactly that.
-      void cm.setCrashlyticsCollectionEnabled(fb.c, !__DEV__ || TEST_TOOLS).catch(() => {});
+      // firebase.json keeps both off in a fresh install. With WAIT_FOR_CONSENT they stay as Firebase last
+      // remembered them until ads.ts reports the consent answer.
+      if (!WAIT_FOR_CONSENT) setTelemetryConsent(true);
     } catch {
       fb = null;
     }

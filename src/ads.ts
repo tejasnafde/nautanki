@@ -3,7 +3,7 @@
 // Nothing is requested before Google's consent form allows it.
 import { Platform } from 'react-native';
 import { track } from './events';
-import { TEST_TOOLS } from './telemetry';
+import { TEST_TOOLS, setTelemetryConsent } from './telemetry';
 
 // Our interstitial units (AdMob apps "Nautanki", unit "nautanki-interstitial-after-round"). A development
 // build, and a test build made with APP_TEST_TOOLS=1, use Google's test units, so nobody taps a real ad while testing.
@@ -60,6 +60,7 @@ export async function initAds(): Promise<void> {
     // Offline, or no form to show: the answer stored earlier still decides below.
     await mod.AdsConsent.gatherConsent().catch(() => {});
     const info = await mod.AdsConsent.getConsentInfo();
+    await reportConsent(info.status);
     if (!info.canRequestAds) return;
     await mod.default().setRequestConfiguration({ maxAdContentRating: mod.MaxAdContentRating.PG });
     await mod.default().initialize();
@@ -67,6 +68,16 @@ export async function initAds(): Promise<void> {
   } catch {
     mod = null; // no ads this session; the games work the same
   }
+}
+
+/** Tells telemetry whether it may run: always where no form applies, else only if the player allowed storage on the device. */
+async function reportConsent(status: string): Promise<void> {
+  if (!mod) return;
+  if (status === mod.AdsConsentStatus.NOT_REQUIRED) return setTelemetryConsent(true);
+  // Unknown (for example offline on the first start): leave telemetry as it was.
+  if (status !== mod.AdsConsentStatus.OBTAINED) return;
+  const choices = await mod.AdsConsent.getUserChoices().catch(() => null);
+  if (choices) setTelemetryConsent(choices.storeAndAccessInformationOnDevice === true);
 }
 
 /** Shows the loaded ad and calls `done` when it closes. Returns false, without calling `done`, when no ad is ready. */
@@ -88,5 +99,10 @@ export async function adChoicesNeeded(): Promise<boolean> {
 
 /** Opens Google's form so the player can change the consent answer. */
 export function showAdChoices(): void {
-  void mod?.AdsConsent.showPrivacyOptionsForm().catch(() => {});
+  const m = mod;
+  if (!m) return;
+  void m.AdsConsent.showPrivacyOptionsForm()
+    .then(() => m.AdsConsent.getConsentInfo())
+    .then((info) => reportConsent(info.status))
+    .catch(() => {});
 }
