@@ -9,6 +9,7 @@ import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, Spi
 import * as Clipboard from 'expo-clipboard';
 import * as Device from 'expo-device';
 import * as StoreReview from 'expo-store-review';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { adChoicesNeeded, showAdChoices } from '../ads';
 
 /** Loops 0 to 1 and back with a pause: the small movements in the card art. */
@@ -31,15 +32,16 @@ function Card({ i, to, bg, fg, rot, meta, sub, title, art, rays }: { i: number; 
   const go = useApp((s) => s.go);
   const k = useK();
   return (
-    <Rise i={i} style={{ flex: 1 }}>
+    <Rise i={i} style={{ flex: 1, minHeight: 178 * k }}>
       <Pressable accessibilityRole="button" onPress={() => { sfx('tap'); buzz('medium'); go(to); }}
         style={({ pressed }) => ({ flex: 1, borderRadius: 28, backgroundColor: bg, borderWidth: 3, borderColor: C.black, boxShadow: pressed ? '2px 3px 0px #000000' : '6px 7px 0px #000000', transform: [{ rotate: rot }, { translateX: pressed ? 3 : 0 }, { translateY: pressed ? 4 : 0 }, { scale: pressed ? 0.97 : 1 }] })}>
-        <View style={{ flex: 1, borderRadius: 25, overflow: 'hidden', paddingHorizontal: 18, paddingBottom: 16, justifyContent: 'flex-end' }}>
+        <View style={{ flex: 1, borderRadius: 25, overflow: 'hidden', paddingHorizontal: 18, paddingTop: 12, paddingBottom: 16 }}>
           {rays ? <Rays size={300} style={{ right: -90, top: -110 }} /> : null}
           {art}
-          <View style={{ position: 'absolute', left: 16, top: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: C.ink }}>
+          <View style={{ alignSelf: 'flex-start', marginLeft: -2, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 99, backgroundColor: C.ink }}>
             <Text style={{ fontFamily: F.b7, fontSize: 12, color: C.cream }}>{meta}</Text>
           </View>
+          <View style={{ flex: 1 }} />
           {title}
           <Text style={{ fontFamily: F.b7, fontSize: 14.5 * k, lineHeight: 18 * k, color: fg, maxWidth: 215 * k, marginTop: 4 }}>{sub}</Text>
         </View>
@@ -61,7 +63,7 @@ export function Home() {
       <Rise style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
           <View style={{ alignSelf: 'flex-start', transform: [{ rotate: '-3deg' }] }}>
-            <Pop text={BRAND.name} shadow={C.pink} d={4} style={{ fontFamily: F.shri, fontSize: 60 * k, lineHeight: 70 * k, color: C.gold }} />
+            <Pop fit text={BRAND.name} shadow={C.pink} d={4} style={{ fontFamily: F.shri, fontSize: 52 * k, lineHeight: 64 * k, color: C.gold }} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>One phone. Full drama.</Text>
@@ -71,19 +73,18 @@ export function Home() {
         <IconBtn name="set" label="Settings" bg={C.ink2} onPress={() => go('settings')} />
       </Rise>
 
-      <View style={{ flex: 1, gap: 16, marginTop: 16 }}>
+      {/* Cards share the height; on a short phone they keep their floor and the list scrolls. */}
+      <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, marginTop: 8, marginHorizontal: -8 }} contentContainerStyle={{ flexGrow: 1, gap: 16, paddingTop: 8, paddingBottom: 10, paddingHorizontal: 8 }}>
         <Card i={1} to="fh-decks" bg={C.gold} fg={C.ink} rot="-1.6deg" rays meta="2+ players · sideways" sub="Phone on your head. Friends shout clues. You guess."
           title={<Text style={[name, { fontSize: 54 * k, lineHeight: 58 * k, color: C.ink }]}>Forehead</Text>}
           art={<Animated.View style={{ position: 'absolute', right: 22, top: '22%', width: 62, height: 104, borderRadius: 14, borderWidth: 5, borderColor: C.ink, backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center', gap: 7, transform: [{ rotate: nod.interpolate({ inputRange: [0, 1], outputRange: ['14deg', '34deg'] }) }] }}>
             <View style={{ width: 32, height: 7, borderRadius: 4, backgroundColor: C.ink }} /><View style={{ width: 32, height: 7, borderRadius: 4, backgroundColor: C.ink }} />
           </Animated.View>} />
         <Card i={2} to="tb" bg={C.pink} fg={C.white} rot="1.3deg" meta="Any group" sub="Spin a number. Argue about it."
-          title={<View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <Text style={[name, { fontSize: 46 * k, lineHeight: 50 * k, color: C.white }]}>He's a</Text>
-              <View style={{ transform: [{ rotate: '-7deg' }], marginTop: -14 * k }}><Pop text="10" shadow={C.ink} d={4} style={{ fontFamily: F.shri, fontSize: 68 * k, lineHeight: 72 * k, color: C.gold }} /></View>
-            </View>
-            <Text style={[name, { fontSize: 46 * k, lineHeight: 50 * k, color: C.white, marginTop: -6 * k }]}>but...</Text>
+          title={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={[name, { fontSize: 40 * k, lineHeight: 46 * k, color: C.white }]}>He's a</Text>
+            <View style={{ transform: [{ rotate: '-7deg' }], marginTop: -8 * k }}><Pop text="10" shadow={C.ink} d={4} style={{ fontFamily: F.shri, fontSize: 58 * k, lineHeight: 64 * k, color: C.gold }} /></View>
+            <Text style={[name, { fontSize: 40 * k, lineHeight: 46 * k, color: C.white }]}>but...</Text>
           </View>} />
         <Card i={3} to="im-setup" bg={C.blue} fg={C.white} rot="-0.9deg" meta="3 to 10 players" sub="Everyone knows the word. Except one of you."
           title={<Text style={[name, { fontSize: 54 * k, lineHeight: 58 * k, color: C.white }]}>Imposter</Text>}
@@ -94,10 +95,10 @@ export function Home() {
                 </Animated.View>
               : <View key={n} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.cream, borderWidth: 3, borderColor: C.ink }} />)}
           </View>} />
-      </View>
+      </ScrollView>
 
       {firstRun ? (
-        <Rise i={4} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 18, paddingLeft: 16, paddingRight: 4, paddingVertical: 6, borderRadius: 18, backgroundColor: C.ink2 }}>
+        <Rise i={4} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 8, paddingLeft: 16, paddingRight: 4, paddingVertical: 6, borderRadius: 18, backgroundColor: C.ink2 }}>
           <Text style={{ flex: 1, fontFamily: F.b6, fontSize: 14, lineHeight: 18, color: C.cream }}><Text style={{ color: C.gold, fontFamily: F.b8 }}>First time? </Text>Start with Forehead. Nobody needs the rules explained.</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Dismiss" hitSlop={8} onPress={() => save({ firstRun: false })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={18} /></Pressable>
         </Rise>
@@ -109,8 +110,9 @@ export function Home() {
 /** The 18+ confirmation for spicy mode. Says what it adds and that ads stop while it is on. */
 function Sheet18({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   const v = useEnter(450);
+  const ins = useSafeAreaInsets();
   return (
-    <Animated.View style={{ padding: 22, paddingBottom: 30, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: C.red, transform: [{ translateY: mix(v, 400, 0) }] }}>
+    <Animated.View style={{ padding: 22, paddingBottom: 18 + ins.bottom, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: C.red, transform: [{ translateY: mix(v, 400, 0) }] }}>
       <Text style={{ fontFamily: F.anton, fontSize: 54, color: C.ink, textTransform: 'uppercase' }}>Spicy mode</Text>
       <Text style={{ fontFamily: F.b7, fontSize: 16, lineHeight: 22, color: C.ink, marginTop: 8, marginBottom: 18 }}>For adults only. It adds cheekier "but" lines and a late-night deck. Suggestive, never explicit. No ads show while it is on, and the app keeps saying when it is on.</Text>
       <Btn label="I am 18 or older. Turn it on" bg={C.ink} fg={C.cream} size={21} onPress={onYes} />
