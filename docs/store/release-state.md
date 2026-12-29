@@ -19,20 +19,27 @@ Updated 2026-12-29. Read this first when you pick the release up again.
 
 ## Done
 
-- Dock build of `de051fd`: typecheck, tests, APK `D:\a\nautanki-de051fd.apk`, bundle `D:\a\nautanki-de051fd.aab`.
-- Bundle signed with `scripts/sign-aab.sh`; `greenlight playscan --aab` found 0 warnings (targetSdk 36).
+- Play app record: app id `4976037734810293699` (draft). Internal testing track `4701637279913920270` holds release
+  "1 (0.1.0)" as a DRAFT with the signed bundle from commit `af8ddb5` (API 24+, target SDK 36, two ABIs). Not rolled out,
+  nothing sent for review.
+- Play declarations saved: privacy policy, ads (yes), sign-in (none), target audience (18 and over only), data safety
+  (AdMob rows copied from ChronoChakra plus purchase history), advertising ID (yes, advertising), government, financial,
+  health. Store settings: Game > Casual, tags Party games and Word. Listing saved as a draft with icon, feature graphic
+  and eight screenshots (`docs/store/shots`).
+- Tested on the Galaxy M30s (Android 11) at commit `641036f`: all three games, custom pack, spicy mode, ad timing with
+  labelled test ads, feedback mail chooser. Layout bugs found there are fixed and re-checked.
+- Bundle signed with `scripts/sign-aab.sh`; `greenlight playscan --aab` found 0 warnings.
 - Listing text `listing.json`, Play icon and feature graphic (drawn by `scripts/gen-icon.mjs`, original art,
   fonts Shrikhand and Anton under the SIL Open Font License).
 
 ## Not done
 
-- Nothing has run on a phone. Test on the Galaxy M30s only (a registered AdMob test device; never tap a real ad).
-- Play app record: the owner must tick the two declarations and click Create app.
-- App Store app record, iPhone build on EAS (ONE build approved; ask before a second).
+- Owner by hand on the phone: tilt direction, sound, vibration.
+- Play: content rating (the owner must tick the IARC terms box first), the AI label choice on the listing's Review step
+  and its final Save, testers for the internal track, sending for review (only when the owner says go).
+- App Store app record (App Store Connect in the shared Chromium needs the Account Holder to sign in), iPhone build on
+  EAS (ONE build approved; ask before a second).
 - RevenueCat project, the one-time product (about INR 150) in both stores, the public SDK keys in
   `app.json` `extra.revenuecat`. Until then the app hides the remove-ads offer.
-- Screenshots (from the M30s), content rating, target audience (not children; spicy mode means about 16+),
-  data safety (advertising ID and device ids go to Google for ads; purchases; no account), ads declaration: yes.
 - Grant `play-publisher@teejayproject` release access to this app (INFRA.md, "Publishing to Play without a browser").
 - After release: add the store links in AdMob, turn on review notification emails in both consoles.
-- Owner has not yet approved the real ad ids in release builds.
