@@ -12,6 +12,8 @@ Updated 2026-12-29. Read this first when you pick the release up again.
   - unit name `nautanki-interstitial-after-round`; non-personalized ads only; max content rating PG.
 - Upload key: Secret Manager `TN07_ANDROID_UPLOAD_KEYSTORES`, key `nautanki`, alias `nautanki-upload`,
   certificate SHA-256 `D9:C2:A9:9C:6C:B9:28:CD:5E:60:45:42:A1:1D:AB:4D:85:BB:F8:46:73:CF:8D:20:DA:59:50:EF:50:16:56:E9`.
+- Apple: bundle id `app.tn07.nautanki` registered on team `4GHRM59326`, record `GHY53NY79D` (2026-12-29). No app record yet:
+  App Store Connect in the signed-in Chromium asked for a login.
 - Privacy policy: `https://tn07.dev/privacy#nautanki` (tejasnafde.github.io PR 59; live once merged).
 - Name search: `docs/name-check.md`.
 
