@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { DECKS, IMPOSTER_CATS } from './content/decks';
+import { BUTS, butLine, CHEERS } from './content/lines';
+import { adDue, buildWords, cleanNames, clock, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, SURPRISE, tiltStep } from './logic';
+
+// Small deterministic generator so failures repeat.
+function seeded(seed: number) {
+  let s = seed;
+  return () => ((s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296);
+}
+
+describe('decks', () => {
+  it('ships the family decks only, about 40 cards each, no duplicates', () => {
+    const names = DECKS.map((d) => d.name);
+    expect(names).toContain('Cricket');
+    for (const cut of ['Adults only', 'Explicit', 'Brands', 'Bigg Boss', 'Kids cartoons']) expect(names).not.toContain(cut);
+    for (const d of DECKS) {
+      expect(d.words.length).toBeGreaterThanOrEqual(38);
+      expect(new Set(d.words).size).toBe(d.words.length);
+    }
+    const celebs = DECKS.find((d) => d.name === 'Celebs')!.words;
+    expect(celebs).not.toContain('Narendra Modi');
+    expect(celebs).not.toContain('Barack Obama');
+  });
+  it('every imposter category is a deck', () => {
+    for (const c of IMPOSTER_CATS) expect(DECKS.some((d) => d.name === c)).toBe(true);
+  });
+});
+
+describe('words', () => {
+  it('shuffle keeps every item', () => {
+    const a = [1, 2, 3, 4, 5, 6];
+    expect(shuffle(a, seeded(1)).sort()).toEqual(a);
+    expect(a).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+  it('buildWords merges picked decks without duplicates', () => {
+    const w = buildWords(['Food', 'Cricket'], seeded(2));
+    expect(new Set(w).size).toBe(w.length);
+    expect(w).toContain('Biryani');
+    expect(w).toContain('Googly');
+    expect(w).not.toContain('Elephant');
+    expect(buildWords([], seeded(2))).toEqual([]);
+  });
+  it('a cheer never repeats straight away', () => {
+    const rnd = seeded(3);
+    let last: string | undefined;
+    for (let k = 0; k < 200; k++) {
+      const next = pickNoRepeat(CHEERS, last, rnd);
+      expect(next).not.toBe(last);
+      last = next;
+    }
+    expect(pickNoRepeat(['only'], 'only', rnd)).toBe('only');
+  });
+});
+
+describe('tilt', () => {
+  it('down is got it, up is pass, once per tilt', () => {
+    expect(tiltStep(-0.9, true)).toEqual({ armed: false, hit: 'ok' });
+    expect(tiltStep(0.9, true)).toEqual({ armed: false, hit: 'pass' });
+    // still tilted: no second answer until the phone is upright again
+    expect(tiltStep(-0.9, false)).toEqual({ armed: false, hit: null });
+    expect(tiltStep(0.1, false)).toEqual({ armed: true, hit: null });
+  });
+  it('a half tilt does nothing', () => {
+    expect(tiltStep(-0.5, true)).toEqual({ armed: true, hit: null });
+    expect(tiltStep(0.5, false)).toEqual({ armed: false, hit: null });
+  });
+});
+
+describe('ads', () => {
+  it('one ad after every second round, shown once', () => {
+    expect(adDue(0, 0)).toBe(false);
+    expect(adDue(1, 0)).toBe(false);
+    expect(adDue(2, 0)).toBe(true);
+    expect(adDue(2, 2)).toBe(false);
+    expect(adDue(3, 2)).toBe(false);
+    expect(adDue(4, 2)).toBe(true);
+  });
+});
+
+describe('10 but', () => {
+  it('the spin slows down and ends', () => {
+    const d = spinDelays();
+    expect(d[0]).toBe(45);
+    expect(d.length).toBeGreaterThan(8);
+    for (let k = 1; k < d.length; k++) expect(d[k]!).toBeGreaterThan(d[k - 1]!);
+    expect(d[d.length - 1]!).toBeLessThanOrEqual(300);
+  });
+  it('numbers stay between 1 and 10', () => {
+    const rnd = seeded(4);
+    const seen = new Set<number>();
+    for (let k = 0; k < 500; k++) seen.add(rand10(rnd));
+    expect([...seen].sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(rand10(() => 0.9999999)).toBe(10);
+  });
+  it('they gets plural grammar', () => {
+    expect(butLine("They're", BUTS[0]!)).toBe('...they clap when the plane lands.');
+    expect(butLine("He's", BUTS[0]!)).toBe('...he claps when the plane lands.');
+    expect(butLine("She's", BUTS[3]!)).toBe('...she has 47 unheard voice notes.');
+  });
+});
+
+describe('imposter', () => {
+  it('deals a word from the category and an imposter in range', () => {
+    const rnd = seeded(5);
+    for (let k = 0; k < 100; k++) {
+      const d = dealImposter(5, 'Food', rnd);
+      expect(d.cat).toBe('Food');
+      expect(DECKS.find((x) => x.name === 'Food')!.words).toContain(d.word);
+      expect(d.imp).toBeGreaterThanOrEqual(0);
+      expect(d.imp).toBeLessThan(5);
+    }
+  });
+  it('surprise me picks a real category', () => {
+    const d = dealImposter(3, SURPRISE, seeded(6));
+    expect(IMPOSTER_CATS as readonly string[]).toContain(d.cat);
+    expect(dealImposter(4, SURPRISE, () => 0.9999999).imp).toBe(3);
+  });
+  it('blank names get a default', () => {
+    expect(cleanNames(['Meera', '  ', ''])).toEqual(['Meera', 'Player 2', 'Player 3']);
+  });
+  it('formats the clock', () => {
+    expect(clock(120)).toBe('2:00');
+    expect(clock(59.2)).toBe('1:00');
+    expect(clock(0)).toBe('0:00');
+  });
+});

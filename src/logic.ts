@@ -1,0 +1,88 @@
+// Pure game logic: no React, no native modules, so vitest can run it.
+import { DECKS, IMPOSTER_CATS, type Deck } from './content/decks';
+
+export type Rnd = () => number;
+
+export function shuffle<T>(list: readonly T[], rnd: Rnd = Math.random): T[] {
+  const a = [...list];
+  for (let k = a.length - 1; k > 0; k--) {
+    const j = Math.floor(rnd() * (k + 1));
+    [a[k], a[j]] = [a[j]!, a[k]!];
+  }
+  return a;
+}
+
+export function pick<T>(list: readonly T[], rnd: Rnd = Math.random): T {
+  return list[Math.min(list.length - 1, Math.floor(rnd() * list.length))]!;
+}
+
+/** A random item that is not `last`, so a cheer never shows twice in a row. */
+export function pickNoRepeat<T>(list: readonly T[], last: T | undefined, rnd: Rnd = Math.random): T {
+  const rest = list.filter((x) => x !== last);
+  return pick(rest.length ? rest : list, rnd);
+}
+
+/** All words of the picked decks, without duplicates, shuffled. */
+export function buildWords(picked: readonly string[], rnd: Rnd = Math.random, decks: readonly Deck[] = DECKS): string[] {
+  const words = decks.filter((d) => picked.includes(d.name)).flatMap((d) => d.words);
+  return shuffle([...new Set(words)], rnd);
+}
+
+// --- tilt ---
+// z is gravity along the screen normal in g: near 0 with the phone upright on a
+// forehead, below 0 when the screen faces the floor (got it), above 0 when it
+// faces the ceiling (pass). The caller fixes the sign per platform.
+export const TILT_NEUTRAL = 0.4;
+export const TILT_TRIGGER = 0.66;
+
+export interface TiltStep { armed: boolean; hit: 'ok' | 'pass' | null }
+
+/** One accelerometer reading. A tilt counts once, then the phone must come back upright. */
+export function tiltStep(z: number, armed: boolean): TiltStep {
+  if (Math.abs(z) < TILT_NEUTRAL) return { armed: true, hit: null };
+  if (armed && z < -TILT_TRIGGER) return { armed: false, hit: 'ok' };
+  if (armed && z > TILT_TRIGGER) return { armed: false, hit: 'pass' };
+  return { armed, hit: null };
+}
+
+// --- ads ---
+export const AD_EVERY = 2;
+/** One full-screen ad after every second finished round, shown once, on the way out of results. */
+export function adDue(rounds: number, adAt: number): boolean {
+  return rounds > 0 && rounds % AD_EVERY === 0 && adAt !== rounds;
+}
+/** A 10-but session counts as one round once it has this many spins. */
+export const TENBUT_ROUND_SPINS = 5;
+
+// --- 10 but ---
+/** Delays between number changes while the spin slows down, in ms. scripts/gen-sfx.mjs uses the same numbers. */
+export function spinDelays(): number[] {
+  const out: number[] = [];
+  for (let d = 45; d <= 300; d *= 1.17) out.push(Math.round(d));
+  return out;
+}
+export function rand10(rnd: Rnd = Math.random): number {
+  return Math.min(10, Math.floor(rnd() * 10) + 1);
+}
+
+// --- imposter ---
+export const IM_MIN = 3;
+export const IM_MAX = 10;
+export const SURPRISE = 'Surprise me';
+export interface Deal { word: string; cat: string; imp: number }
+
+export function dealImposter(players: number, cat: string, rnd: Rnd = Math.random, decks: readonly Deck[] = DECKS): Deal {
+  const name = cat === SURPRISE ? pick(IMPOSTER_CATS, rnd) : cat;
+  const deck = decks.find((d) => d.name === name) ?? decks[0]!;
+  const short = deck.words.filter((w) => w.length < 16);
+  return { word: pick(short.length ? short : deck.words, rnd), cat: deck.name, imp: Math.min(players - 1, Math.floor(rnd() * players)) };
+}
+
+export function cleanNames(names: readonly string[]): string[] {
+  return names.map((n, k) => n.trim() || `Player ${k + 1}`);
+}
+
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+}

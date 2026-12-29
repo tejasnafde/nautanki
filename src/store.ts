@@ -1,0 +1,70 @@
+// App state: which screen is showing, settings (saved on the phone) and the current game.
+import { create } from 'zustand';
+import type { Who } from './content/lines';
+import { SURPRISE, type Deal } from './logic';
+import { getJSON, setJSON } from './storage';
+
+export type Route =
+  | 'home' | 'settings'
+  | 'fh-decks' | 'fh-ready' | 'fh-count' | 'fh-play' | 'fh-results'
+  | 'tb'
+  | 'im-setup' | 'im-pass' | 'im-talk' | 'im-vote' | 'im-reveal';
+
+/** Forehead is held sideways; everything else is upright. */
+export const LANDSCAPE: readonly Route[] = ['fh-ready', 'fh-count', 'fh-play', 'fh-results'];
+
+/** Where the Android back button goes. Screens that need more (pause, count a round) add their own handler. */
+export const BACK_TO: Partial<Record<Route, Route>> = {
+  settings: 'home', 'fh-decks': 'home', 'fh-ready': 'fh-decks', 'fh-count': 'fh-decks', 'fh-results': 'fh-decks',
+  tb: 'home', 'im-setup': 'home', 'im-pass': 'im-setup', 'im-talk': 'im-setup', 'im-vote': 'im-talk', 'im-reveal': 'home',
+};
+
+export interface Settings {
+  sound: boolean;
+  buzz: boolean;
+  secs: number;
+  firstRun: boolean;
+  picked: string[];
+  names: string[];
+  who: Who;
+}
+const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's" };
+
+export interface Imposter { cat: string; hint: boolean; deal: Deal | null; turn: number; pick: number }
+
+interface State {
+  route: Route;
+  /** Goes up on every move, so going to the same screen again starts it fresh. */
+  nonce: number;
+  settings: Settings;
+  /** Finished rounds since the app started, and the round count at the last ad. */
+  rounds: number;
+  adAt: number;
+  words: string[];
+  results: [string, boolean][];
+  im: Imposter;
+  go: (route: Route) => void;
+  out: (dest: Route) => void;
+  save: (p: Partial<Settings>) => void;
+}
+
+export const useApp = create<State>((set, get) => ({
+  route: 'home',
+  nonce: 0,
+  settings: { ...DEFAULTS, ...getJSON<Partial<Settings>>('settings', {}) },
+  rounds: 0,
+  adAt: 0,
+  words: [],
+  results: [],
+  im: { cat: SURPRISE, hint: true, deal: null, turn: 0, pick: -1 },
+  go: (route) => set((s) => ({ route, nonce: s.nonce + 1 })),
+  // Leaving a results screen. The full-screen ad goes here (adDue in logic.ts) once ads are wired.
+  out: (dest) => get().go(dest),
+  save: (p) => set((s) => {
+    const settings = { ...s.settings, ...p };
+    setJSON('settings', settings);
+    return { settings };
+  }),
+}));
+
+export const endRound = () => useApp.setState((s) => ({ rounds: s.rounds + 1 }));
