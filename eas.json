@@ -11,7 +11,14 @@
         "resourceClass": "default"
       },
       "env": {
-        "EXPO_NO_CAPABILITY_SYNC": "1"
+        "EXPO_NO_CAPABILITY_SYNC": "1",
+        "NPM_CONFIG_INCLUDE": "dev"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "credentialsSource": "local",
+        "resourceClass": "medium",
+        "gradleCommand": ":app:bundleRelease -PreactNativeArchitectures=armeabi-v7a,arm64-v8a -Pandroid.enableMinifyInReleaseBuilds=false"
       }
     }
   },

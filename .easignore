@@ -1,0 +1,14 @@
+node_modules/
+android/
+ios/
+dist/
+.expo/
+*.apk
+*.aab
+*.bundle
+.DS_Store
+credentials.json
+*.jks
+.switchboard/
+docs/
+design/

@@ -70,8 +70,12 @@
       "revenuecat": {
         "android": "goog_rZbWQrIngkBwMuDCChORdmTfrRx",
         "ios": "appl_SfQvjQOpLZzArRNbrDjvzrrVDUQ"
+      },
+      "eas": {
+        "projectId": "40bc1598-32af-45c8-bf47-9a7a8add0ad7"
       }
     },
-    "icon": "./assets/icon.png"
+    "icon": "./assets/icon.png",
+    "sdkVersion": "58.0.0"
   }
 }
