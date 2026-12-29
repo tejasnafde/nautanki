@@ -55,7 +55,7 @@ export function Decks() {
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 150 + ins.bottom }}>
           <Pressable accessibilityRole="button" onPress={() => edit(null)} style={({ pressed }) => ({ width: '48.5%', height: 84, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed', borderColor: C.ink, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
             <Text style={{ fontFamily: F.anton, fontSize: 25, color: C.ink, textTransform: 'uppercase' }}>+ Your pack</Text>
-            <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: C.ink, opacity: 0.75 }}>Type your own words</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: F.b7, fontSize: 12.5, color: C.ink, opacity: 0.75 }}>Type your own words</Text>
           </Pressable>
           {decks.map((d, k) => {
             const on = picked.includes(deckKey(d));
