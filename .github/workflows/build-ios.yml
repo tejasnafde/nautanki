@@ -40,7 +40,9 @@ jobs:
         run: npx expo prebuild -p ios --clean --no-install
       - name: Pods
         working-directory: ios
-        run: pod install | tail -5
+        run: |
+          set -o pipefail
+          pod install --repo-update | tail -40
       - name: Unsigned build
         run: |
           set -o pipefail
