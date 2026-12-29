@@ -16,7 +16,7 @@ function deal(): void {
   const s = useApp.getState();
   const names = cleanNames(s.settings.names);
   s.save(s.settings.tbOwn ? { names } : { names, tbPlayers: names.length });
-  setIm({ deal: dealImposter(names.length, s.im.cat, Math.random, allDecks(s.settings.packs)), turn: 0, pick: -1 });
+  setIm({ deal: dealImposter(names.length, s.im.cat, Math.random, allDecks(s.settings.packs, s.settings.spicy)), turn: 0, pick: -1 });
 }
 
 export function Setup() {
@@ -26,7 +26,8 @@ export function Setup() {
   const im = useApp((s) => s.im);
   const packs = useApp((s) => s.settings.packs);
   const ins = useSafeAreaInsets();
-  const cats = [{ key: SURPRISE, name: SURPRISE }, ...packs.map((p) => ({ key: `my:${p.id}`, name: p.name })), ...IMPOSTER_CATS.map((c) => ({ key: c as string, name: c as string }))];
+  const spicy = useApp((s) => s.settings.spicy);
+  const cats = [{ key: SURPRISE, name: SURPRISE }, ...(spicy ? [{ key: 'spicy', name: 'After dark 18+' }] : []), ...packs.map((p) => ({ key: `my:${p.id}`, name: p.name })), ...IMPOSTER_CATS.map((c) => ({ key: c as string, name: c as string }))];
   const label = { fontFamily: F.b8, fontSize: 14, color: C.white, opacity: 0.8, marginTop: 16, marginBottom: 8 } as const;
   return (
     <Screen bg={C.blue} style={{ paddingBottom: 0 }}>

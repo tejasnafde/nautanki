@@ -10,15 +10,16 @@ import { BackHandler, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Count, Decks, Play, Ready, Results } from './screens/Forehead';
 import { PackEditor } from './screens/Pack';
-import { Home, Settings } from './screens/Home';
+import { Home, NoAds, Settings } from './screens/Home';
 import { Pass, Reveal, Setup, Talk, Vote } from './screens/Imposter';
 import { TenBut } from './screens/TenBut';
 import { initAds } from './ads';
+import { initPurchases } from './purchases';
 import { BACK_TO, LANDSCAPE, useApp, type Route } from './store';
 import { C } from './theme';
 
 const SCREENS: Record<Route, React.ComponentType> = {
-  home: Home, settings: Settings,
+  home: Home, settings: Settings, noads: NoAds,
   'fh-decks': Decks, pack: PackEditor, 'fh-ready': Ready, 'fh-count': Count, 'fh-play': Play, 'fh-results': Results,
   tb: TenBut,
   'im-setup': Setup, 'im-pass': Pass, 'im-talk': Talk, 'im-vote': Vote, 'im-reveal': Reveal,
@@ -37,7 +38,7 @@ export default function App() {
     void ScreenOrientation.lockAsync(lock).catch(() => {});
   }, [land]);
 
-  useEffect(() => { void initAds(); }, []);
+  useEffect(() => { void initAds(); void initPurchases(); }, []);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {

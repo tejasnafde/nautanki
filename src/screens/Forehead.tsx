@@ -20,7 +20,8 @@ export function Decks() {
   const save = useApp((s) => s.save);
   const ins = useSafeAreaInsets();
   const packs = useApp((s) => s.settings.packs);
-  const decks = allDecks(packs);
+  const spicy = useApp((s) => s.settings.spicy);
+  const decks = allDecks(packs, spicy);
   const on = decks.filter((d) => picked.includes(deckKey(d)));
   const n = on.length;
   const all = n === decks.length;
@@ -64,8 +65,9 @@ export function Decks() {
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 25, color: on ? C.ink : d.color, textTransform: 'uppercase' }}>{d.name}</Text>
                 <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: on ? C.ink : d.color, opacity: 0.75 }}>{d.words.length} cards</Text>
                 {on ? <View style={{ position: 'absolute', right: 8, top: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}><Icon name="tick" size={16} color={d.color} width={4} /></View> : null}
-                {d.key ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: on ? C.ink : C.cream, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: on ? C.cream : C.ink }}>Yours</Text></View> : null}
-                {d.key ? <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${d.name}`} hitSlop={8} onPress={() => edit(d.key!.slice(3))} style={{ position: 'absolute', right: on ? 40 : 8, bottom: 6, minWidth: 40, height: 34, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: F.b8, fontSize: 12.5, color: on ? C.ink : d.color, textDecorationLine: 'underline' }}>Edit</Text></Pressable> : null}
+                {d.key && d.key !== 'spicy' ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: on ? C.ink : C.cream, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: on ? C.cream : C.ink }}>Yours</Text></View> : null}
+                {d.key === 'spicy' ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: C.ink, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: C.red }}>18+</Text></View> : null}
+                {d.key && d.key !== 'spicy' ? <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${d.name}`} hitSlop={8} onPress={() => edit(d.key!.slice(3))} style={{ position: 'absolute', right: on ? 40 : 8, bottom: 6, minWidth: 40, height: 34, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: F.b8, fontSize: 12.5, color: on ? C.ink : d.color, textDecorationLine: 'underline' }}>Edit</Text></Pressable> : null}
                 {d.isNew ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: C.pink, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: C.white }}>New</Text></View> : null}
               </Pressable>
             );
@@ -293,6 +295,9 @@ export function Results() {
   const results = useApp((s) => s.results);
   const picked = useApp((s) => s.settings.picked);
   const packs = useApp((s) => s.settings.packs);
+  const spicy = useApp((s) => s.settings.spicy);
+  const price = useApp((s) => s.price);
+  const noAds = useApp((s) => s.settings.noAds);
   const ins = useSafeAreaInsets();
   const k = useK();
   const later = useLater();
@@ -308,7 +313,7 @@ export function Results() {
     }
     later(n === 0 ? 400 : Math.max(50, 420 / got), () => { sfx('tap'); setN(n + 1); });
   }, [n, got, land, later]);
-  const next = () => { useApp.setState({ words: buildWords(picked.length ? picked : DECKS.map(deckKey), Math.random, allDecks(packs)), results: [] }); out('fh-ready'); };
+  const next = () => { useApp.setState({ words: buildWords(picked.length ? picked : DECKS.map(deckKey), Math.random, allDecks(packs, spicy)), results: [] }); out('fh-ready'); };
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, flexDirection: 'row', gap: 30, paddingTop: 24, paddingBottom: 22 + ins.bottom, paddingLeft: 56 + ins.left, paddingRight: 40 + ins.right }}>
       <Animated.View style={{ width: 270 * k, justifyContent: 'center', opacity: rise }}>
@@ -333,6 +338,11 @@ export function Results() {
           <Btn label="Decks" flat height={60} size={24} bg={C.ink2} fg={C.cream} onPress={() => out('fh-decks')} />
           <IconBtn name="home" label="Home" bg={C.ink2} size={56} onPress={() => out('home')} />
         </Rise>
+        {price && !noAds && !spicy ? (
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={() => useApp.getState().go('noads')} style={{ alignSelf: 'flex-end', minHeight: 30, justifyContent: 'center' }}>
+            <Text style={{ fontFamily: F.b7, fontSize: 13, color: C.mute, textDecorationLine: 'underline' }}>Remove ads forever</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

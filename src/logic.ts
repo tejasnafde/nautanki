@@ -1,5 +1,6 @@
 // Pure game logic: no React, no native modules, so vitest can run it.
 import { DECKS, IMPOSTER_CATS, type Deck } from './content/decks';
+import { SPICY_DECK } from './content/spicy';
 
 export type Rnd = () => number;
 
@@ -44,9 +45,9 @@ export function parsePack(text: string): string[] {
 export function packReady(name: string, words: readonly string[]): boolean {
   return name.trim().length > 0 && words.length >= PACK_MIN;
 }
-/** Built-in decks plus the user's packs, as one list. */
-export function allDecks(packs: readonly Pack[]): Deck[] {
-  return [...packs.map((p) => ({ name: p.name, color: PACK_COLOR, key: `my:${p.id}`, words: p.words })), ...DECKS];
+/** Built-in decks plus the user's packs, as one list. The 18+ deck is in it only while spicy mode is on. */
+export function allDecks(packs: readonly Pack[], spicy = false): Deck[] {
+  return [...packs.map((p) => ({ name: p.name, color: PACK_COLOR, key: `my:${p.id}`, words: p.words })), ...(spicy ? [SPICY_DECK] : []), ...DECKS];
 }
 
 /** All words of the picked decks, without duplicates, shuffled. */
@@ -78,13 +79,17 @@ export const AD_EVERY = 2;
 export function adDue(rounds: number, adAt: number): boolean {
   return rounds > 0 && rounds % AD_EVERY === 0 && adAt !== rounds;
 }
+/** No ads once they are bought off, and none at all while spicy mode is on. */
+export function adsAllowed(noAds: boolean, spicy: boolean): boolean {
+  return !noAds && !spicy;
+}
 
 // --- 10 but ---
 // --- store review prompt ---
 export const REVIEW_AFTER_ROUNDS = 3;
 /** Ask once, on the way out of results after the third finished round ever, and never at the same moment as an ad. */
-export function reviewDue(roundsEver: number, asked: boolean, adNow: boolean): boolean {
-  return !asked && !adNow && roundsEver >= REVIEW_AFTER_ROUNDS;
+export function reviewDue(roundsEver: number, asked: boolean, adNow: boolean, spicy = false): boolean {
+  return !asked && !adNow && !spicy && roundsEver >= REVIEW_AFTER_ROUNDS;
 }
 
 /** 10 but has no results screen: a round is one spin per player, and never fewer than this many spins. */

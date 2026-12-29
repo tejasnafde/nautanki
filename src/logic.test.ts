@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DECKS, IMPOSTER_CATS } from './content/decks';
 import { BUTS, butLine, CHEERS } from './content/lines';
-import { adDue, allDecks, reviewDue, buildWords, packReady, parsePack, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
+import { SPICY_BUTS, SPICY_DECK } from './content/spicy';
+import { adDue, adsAllowed, allDecks, reviewDue, buildWords, packReady, parsePack, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
 
 // Small deterministic generator so failures repeat.
 function seeded(seed: number) {
@@ -101,6 +102,28 @@ describe('ads', () => {
     expect(adDue(2, 2)).toBe(false);
     expect(adDue(3, 2)).toBe(false);
     expect(adDue(4, 2)).toBe(true);
+  });
+});
+
+describe('spicy mode', () => {
+  it('the 18+ deck exists only while spicy mode is on', () => {
+    expect(allDecks([]).some((d) => d.key === 'spicy')).toBe(false);
+    expect(allDecks([], true).some((d) => d.key === 'spicy')).toBe(true);
+    // a deck left picked from an earlier spicy session gives no cards once the mode is off
+    expect(buildWords(['spicy'], seeded(1), allDecks([]))).toEqual([]);
+    expect(buildWords(['spicy'], seeded(1), allDecks([], true)).length).toBe(SPICY_DECK.words.length);
+  });
+  it('the spicy content stays out of the family content', () => {
+    const family = new Set(DECKS.flatMap((d) => d.words));
+    for (const w of SPICY_DECK.words) expect(family.has(w)).toBe(false);
+    for (const b of SPICY_BUTS) expect(BUTS.some((x) => x[0] === b[0])).toBe(false);
+    expect(new Set(SPICY_DECK.words).size).toBe(SPICY_DECK.words.length);
+  });
+  it('no ads and no review prompt while it is on', () => {
+    expect(adsAllowed(false, false)).toBe(true);
+    expect(adsAllowed(false, true)).toBe(false);
+    expect(adsAllowed(true, false)).toBe(false);
+    expect(reviewDue(5, false, false, true)).toBe(false);
   });
 });
 

@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Pressable, Text, View, useWindowDimensions } from 'react-native';
 import { BUTS, WHO, butLine, type Who } from '../content/lines';
+import { SPICY_BUTS } from '../content/spicy';
 import { buzz, sfx, stopSfx } from '../fx';
 import { TENBUT_MAX_PLAYERS, TENBUT_MIN_PLAYERS, countSpin, pickNoRepeat, rand10, spinDelays } from '../logic';
 import { endRound, useApp } from '../store';
 import { BACK, C, EXPO, F } from '../theme';
-import { IconBtn, Pop, RaysFull, Ring, Rise, Screen, Seg, mix, tween, useK, useLater } from '../ui';
+import { IconBtn, Pop, RaysFull, Ring, Rise, Screen, Seg, SpicyBadge, mix, tween, useK, useLater } from '../ui';
 
 const HOLD_MS = 650;
 const CONFETTI = [C.gold, C.cream, C.ink, C.green, C.blue];
@@ -14,6 +15,7 @@ export function TenBut() {
   const out = useApp((s) => s.out);
   const who = useApp((s) => s.settings.who);
   const players = useApp((s) => s.settings.tbPlayers);
+  const spicy = useApp((s) => s.settings.spicy);
   const save = useApp((s) => s.save);
   const { width } = useWindowDimensions();
   const k = useK();
@@ -88,7 +90,7 @@ export function TenBut() {
   };
 
   const ask = () => {
-    setBut((last) => pickNoRepeat(BUTS, last ?? undefined));
+    setBut((last) => pickNoRepeat(spicy ? [...SPICY_BUTS, ...BUTS.slice(0, 6)] : BUTS, last ?? undefined));
     sfx('tap'); buzz('select');
     card.setValue(0); tween(card, 1, 500, BACK).start();
   };
@@ -118,7 +120,10 @@ export function TenBut() {
           return step < 0 ? [btn, <Text key="n" style={{ fontFamily: F.b8, fontSize: 14, color: C.white, minWidth: 84, textAlign: 'center', fontVariant: ['tabular-nums'] }}>{players} playing</Text>] : btn;
         })}
       </Rise>
-      <Rise i={1}><Text style={{ fontFamily: F.b8, fontSize: 38 * k, color: C.white, marginTop: 8 }}>{who} a</Text></Rise>
+      <Rise i={1} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 8 }}>
+        <Text style={{ fontFamily: F.b8, fontSize: 38 * k, color: C.white }}>{who} a</Text>
+        {spicy ? <SpicyBadge label="Spicy" /> : null}
+      </Rise>
       <Rise i={2} style={{ height: 250 * k, justifyContent: 'center' }}>
         <Animated.View style={{ transform: [{ scale: mix(land, 1.7, 1) }, { rotate: land.interpolate({ inputRange: [0, 1], outputRange: ['-9deg', '0deg'] }) }, { translateX: mix(jit, 0, 2) }, { translateY: mix(jit, 0, -3) }] }}>
           <Animated.View style={{ opacity: mix(roll, 0.25, 1), transform: [{ translateY: mix(roll, -90 * k, 0) }, { scaleY: mix(roll, 1.25, 1) }] }}>

@@ -145,6 +145,15 @@ export function Toggle({ on, onPress, label, color = C.cream, off = 'rgba(0,0,0,
   );
 }
 
+/** Shown wherever spicy mode changes what appears, so nobody forgets it is on. */
+export function SpicyBadge({ label = 'Spicy on' }: { label?: string }) {
+  return (
+    <View style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 99, backgroundColor: C.red, transform: [{ rotate: '-3deg' }] }}>
+      <Text style={{ fontFamily: F.b8, fontSize: 12, color: C.ink }}>{label}</Text>
+    </View>
+  );
+}
+
 /** A screen: fills the phone, keeps clear of notches, clips the decorations. */
 export function Screen({ bg = C.ink, pad = 20, style, children }: { bg?: string; pad?: number; style?: StyleProp<ViewStyle>; children?: React.ReactNode }) {
   const ins = useSafeAreaInsets();

@@ -2,12 +2,12 @@
 import { create } from 'zustand';
 import type { Who } from './content/lines';
 import { showAd } from './ads';
-import { SURPRISE, adDue, reviewDue, type Deal, type Pack } from './logic';
+import { SURPRISE, adDue, adsAllowed, reviewDue, type Deal, type Pack } from './logic';
 import { askForReview } from './review';
 import { getJSON, setJSON } from './storage';
 
 export type Route =
-  | 'home' | 'settings'
+  | 'home' | 'settings' | 'noads'
   | 'fh-decks' | 'pack' | 'fh-ready' | 'fh-count' | 'fh-play' | 'fh-results'
   | 'tb'
   | 'im-setup' | 'im-pass' | 'im-talk' | 'im-vote' | 'im-reveal';
@@ -17,7 +17,7 @@ export const LANDSCAPE: readonly Route[] = ['fh-ready', 'fh-count', 'fh-play', '
 
 /** Where the Android back button goes. Screens that need more (pause, count a round) add their own handler. */
 export const BACK_TO: Partial<Record<Route, Route>> = {
-  settings: 'home', 'fh-decks': 'home', pack: 'fh-decks', 'fh-ready': 'fh-decks', 'fh-count': 'fh-decks', 'fh-results': 'fh-decks',
+  settings: 'home', noads: 'settings', 'fh-decks': 'home', pack: 'fh-decks', 'fh-ready': 'fh-decks', 'fh-count': 'fh-decks', 'fh-results': 'fh-decks',
   tb: 'home', 'im-setup': 'home', 'im-pass': 'im-setup', 'im-talk': 'im-setup', 'im-vote': 'im-talk', 'im-reveal': 'home',
 };
 
@@ -37,8 +37,12 @@ export interface Settings {
   /** Finished rounds since install, and whether the review prompt was already asked for. */
   roundsEver: number;
   askedReview: boolean;
+  /** Opt-in 18+ content. Off by default; while on, no ads and no review prompt. */
+  spicy: boolean;
+  /** The user bought "no ads". Kept here so it also holds offline; the store is asked again on every start. */
+  noAds: boolean;
 }
-const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false, packs: [], roundsEver: 0, askedReview: false };
+const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false, packs: [], roundsEver: 0, askedReview: false, spicy: false, noAds: false };
 
 export interface Imposter { cat: string; hint: boolean; deal: Deal | null; turn: number; pick: number }
 
@@ -55,6 +59,8 @@ interface State {
   im: Imposter;
   /** The pack open in the editor; null for a new one. */
   editPack: string | null;
+  /** The store's own price text for "no ads"; null while no product has loaded, which hides the offer. */
+  price: string | null;
   go: (route: Route) => void;
   out: (dest: Route) => void;
   save: (p: Partial<Settings>) => void;
@@ -70,16 +76,17 @@ export const useApp = create<State>((set, get) => ({
   results: [],
   im: { cat: SURPRISE, hint: true, deal: null, turn: 0, pick: -1 },
   editPack: null,
+  price: null,
   go: (route) => set((s) => ({ route, nonce: s.nonce + 1 })),
   // Leaving a results screen: the only place a full-screen ad or the review prompt may appear, and never both.
   out: (dest) => {
     const s = get();
-    if (adDue(s.rounds, s.adAt) && showAd(() => get().go(dest))) {
+    if (adsAllowed(s.settings.noAds, s.settings.spicy) && adDue(s.rounds, s.adAt) && showAd(() => get().go(dest))) {
       set({ adAt: s.rounds });
       return;
     }
     s.go(dest);
-    if (reviewDue(s.settings.roundsEver, s.settings.askedReview, false)) {
+    if (reviewDue(s.settings.roundsEver, s.settings.askedReview, false, s.settings.spicy)) {
       s.save({ askedReview: true });
       void askForReview();
     }
