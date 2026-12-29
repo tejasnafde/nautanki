@@ -1,7 +1,6 @@
 // Full-screen ads (react-native-google-mobile-ads). One after every second finished
 // round, only on the way out of a results screen, never during play (adDue in logic.ts).
 // Nothing is requested before Google's consent form allows it.
-// The unit ids below are Google's public TEST units: they show test ads only.
 import { Platform } from 'react-native';
 
 // Our interstitial units (AdMob apps "Nautanki", unit "nautanki-interstitial-after-round"). A development
