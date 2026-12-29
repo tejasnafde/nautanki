@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DECKS, IMPOSTER_CATS } from './content/decks';
 import { BUTS, butLine, CHEERS } from './content/lines';
-import { adDue, buildWords, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
+import { adDue, allDecks, buildWords, packReady, parsePack, cleanNames, clock, countSpin, dealImposter, pickNoRepeat, rand10, shuffle, spinDelays, spinsPerRound, SURPRISE, tiltStep } from './logic';
 
 // Small deterministic generator so failures repeat.
 function seeded(seed: number) {
@@ -50,6 +50,32 @@ describe('words', () => {
       last = next;
     }
     expect(pickNoRepeat(['only'], 'only', rnd)).toBe('only');
+  });
+});
+
+describe('own packs', () => {
+  it('cleans pasted text', () => {
+    expect(parsePack('  Papa snoring \n\nThe  Goa trip\r\npapa snoring\n   \nNani pickle')).toEqual(['Papa snoring', 'The Goa trip', 'Nani pickle']);
+    expect(parsePack('')).toEqual([]);
+    expect(parsePack('x'.repeat(200))[0]!.length).toBe(60);
+    expect(parsePack(Array.from({ length: 500 }, (_, k) => `card ${k}`).join('\n')).length).toBe(300);
+  });
+  it('a pack needs a name and five cards', () => {
+    expect(packReady('Office', ['a', 'b', 'c', 'd'])).toBe(false);
+    expect(packReady('  ', ['a', 'b', 'c', 'd', 'e'])).toBe(false);
+    expect(packReady('Office', ['a', 'b', 'c', 'd', 'e'])).toBe(true);
+  });
+  it('plays in Forehead and Imposter, even with a built-in deck name', () => {
+    const packs = [{ id: '1', name: 'Food', words: ['Reply all', 'Monday standup', 'Appraisal', 'Team outing', 'Coffee machine'] }];
+    const decks = allDecks(packs);
+    const w = buildWords(['my:1'], seeded(7), decks);
+    expect(w.sort()).toEqual([...packs[0]!.words].sort());
+    expect(buildWords(['Food'], seeded(7), decks)).toContain('Biryani');
+    const d = dealImposter(4, 'my:1', seeded(8), decks);
+    expect(packs[0]!.words).toContain(d.word);
+    expect(d.cat).toBe('Food');
+    // a deleted pack falls back to a built-in deck instead of crashing
+    expect(DECKS.some((x) => x.words.includes(dealImposter(4, 'my:gone', seeded(9), decks).word))).toBe(true);
   });
 });
 

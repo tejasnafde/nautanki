@@ -1,12 +1,12 @@
 // App state: which screen is showing, settings (saved on the phone) and the current game.
 import { create } from 'zustand';
 import type { Who } from './content/lines';
-import { SURPRISE, type Deal } from './logic';
+import { SURPRISE, type Deal, type Pack } from './logic';
 import { getJSON, setJSON } from './storage';
 
 export type Route =
   | 'home' | 'settings'
-  | 'fh-decks' | 'fh-ready' | 'fh-count' | 'fh-play' | 'fh-results'
+  | 'fh-decks' | 'pack' | 'fh-ready' | 'fh-count' | 'fh-play' | 'fh-results'
   | 'tb'
   | 'im-setup' | 'im-pass' | 'im-talk' | 'im-vote' | 'im-reveal';
 
@@ -15,7 +15,7 @@ export const LANDSCAPE: readonly Route[] = ['fh-ready', 'fh-count', 'fh-play', '
 
 /** Where the Android back button goes. Screens that need more (pause, count a round) add their own handler. */
 export const BACK_TO: Partial<Record<Route, Route>> = {
-  settings: 'home', 'fh-decks': 'home', 'fh-ready': 'fh-decks', 'fh-count': 'fh-decks', 'fh-results': 'fh-decks',
+  settings: 'home', 'fh-decks': 'home', pack: 'fh-decks', 'fh-ready': 'fh-decks', 'fh-count': 'fh-decks', 'fh-results': 'fh-decks',
   tb: 'home', 'im-setup': 'home', 'im-pass': 'im-setup', 'im-talk': 'im-setup', 'im-vote': 'im-talk', 'im-reveal': 'home',
 };
 
@@ -30,8 +30,10 @@ export interface Settings {
   /** Players in 10 but. Follows the Imposter player count until the user changes it there (tbOwn). */
   tbPlayers: number;
   tbOwn: boolean;
+  /** The user's own packs. They never leave the phone. */
+  packs: Pack[];
 }
-const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false };
+const DEFAULTS: Settings = { sound: true, buzz: true, secs: 60, firstRun: true, picked: [], names: ['Player 1', 'Player 2', 'Player 3', 'Player 4'], who: "He's", tbPlayers: 5, tbOwn: false, packs: [] };
 
 export interface Imposter { cat: string; hint: boolean; deal: Deal | null; turn: number; pick: number }
 
@@ -46,6 +48,8 @@ interface State {
   words: string[];
   results: [string, boolean][];
   im: Imposter;
+  /** The pack open in the editor; null for a new one. */
+  editPack: string | null;
   go: (route: Route) => void;
   out: (dest: Route) => void;
   save: (p: Partial<Settings>) => void;
@@ -60,6 +64,7 @@ export const useApp = create<State>((set, get) => ({
   words: [],
   results: [],
   im: { cat: SURPRISE, hint: true, deal: null, turn: 0, pick: -1 },
+  editPack: null,
   go: (route) => set((s) => ({ route, nonce: s.nonce + 1 })),
   // Leaving a results screen. The full-screen ad goes here (adDue in logic.ts) once ads are wired.
   out: (dest) => get().go(dest),

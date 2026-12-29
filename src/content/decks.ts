@@ -1,7 +1,8 @@
 // Decks for Forehead and Imposter. Source: the owner's own web version (forehead/index.html),
 // minus Brands, Bigg Boss, Kids cartoons, Adults only and Explicit; Celebs without politicians;
 // Cricket written new for this app. All original text.
-export interface Deck { name: string; color: string; isNew?: boolean; words: string[] }
+/** `key` is set only on a user's own pack, so a pack may share a name with a built-in deck. */
+export interface Deck { name: string; color: string; isNew?: boolean; key?: string; words: string[] }
 
 export const DECKS: Deck[] = [
   { name: "Bollywood", color: "#ff5c93", words: ["Sholay", "DDLJ", "3 Idiots", "Lagaan", "Kabhi Khushi Kabhie Gham", "Zindagi Na Milegi Dobara", "Gangs of Wasseypur", "Andaz Apna Apna", "Hera Pheri", "Jab We Met", "Dangal", "PK", "Om Shanti Om", "Kuch Kuch Hota Hai", "Devdas", "Bahubali", "Chak De India", "Rang De Basanti", "Munna Bhai MBBS", "Queen", "Gully Boy", "Stree", "Taare Zameen Par", "Golmaal", "Dil Chahta Hai", "Jawan", "Pathaan", "Animal", "RRR", "Kal Ho Naa Ho", "Yeh Jawaani Hai Deewani", "Barfi", "Swades", "Don", "Mughal-e-Azam", "Welcome", "Dhoom", "Krrish", "Bajrangi Bhaijaan", "Drishyam"] },

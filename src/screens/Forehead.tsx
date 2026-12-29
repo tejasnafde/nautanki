@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { DECKS } from '../content/decks';
 import { CHEERS, PASSES, verdict } from '../content/lines';
 import { buzz, sfx } from '../fx';
-import { buildWords, pickNoRepeat, shuffle, tiltStep } from '../logic';
+import { allDecks, buildWords, deckKey, pickNoRepeat, shuffle, tiltStep } from '../logic';
 import { endRound, useApp } from '../store';
 import { BACK, C, EXPO, F } from '../theme';
 import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, mix, tween, useEnter, useK, useLater } from '../ui';
@@ -19,16 +19,20 @@ export function Decks() {
   const secs = useApp((s) => s.settings.secs);
   const save = useApp((s) => s.save);
   const ins = useSafeAreaInsets();
-  const n = DECKS.filter((d) => picked.includes(d.name)).length;
-  const all = n === DECKS.length;
-  const cards = new Set(DECKS.filter((d) => picked.includes(d.name)).flatMap((d) => d.words)).size;
+  const packs = useApp((s) => s.settings.packs);
+  const decks = allDecks(packs);
+  const on = decks.filter((d) => picked.includes(deckKey(d)));
+  const n = on.length;
+  const all = n === decks.length;
+  const cards = new Set(on.flatMap((d) => d.words)).size;
+  const edit = (id: string | null) => { useApp.setState({ editPack: id }); go('pack'); };
   const toggle = (name: string) => {
     const on = picked.includes(name);
     buzz('select'); sfx('tap');
     save({ picked: on ? picked.filter((p) => p !== name) : [...picked, name] });
   };
   const start = () => {
-    useApp.setState({ words: buildWords(picked), results: [] });
+    useApp.setState({ words: buildWords(picked, Math.random, decks), results: [] });
     go('fh-ready');
   };
   return (
@@ -42,20 +46,26 @@ export function Decks() {
       </Rise>
       <Rise i={3} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
         <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, opacity: 0.75 }}>Decks</Text>
-        <Pressable accessibilityRole="button" hitSlop={10} onPress={() => { buzz('select'); save({ picked: all ? [] : DECKS.map((d) => d.name) }); }} style={{ minHeight: 44, justifyContent: 'center' }}>
+        <Pressable accessibilityRole="button" hitSlop={10} onPress={() => { buzz('select'); save({ picked: all ? [] : decks.map(deckKey) }); }} style={{ minHeight: 44, justifyContent: 'center' }}>
           <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.ink, textDecorationLine: 'underline' }}>{all ? 'Clear' : 'Mix them all'}</Text>
         </Pressable>
       </Rise>
       <Rise i={4} style={{ flex: 1, marginHorizontal: -20 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 120 + ins.bottom }}>
-          {DECKS.map((d, k) => {
-            const on = picked.includes(d.name);
+          <Pressable accessibilityRole="button" onPress={() => edit(null)} style={({ pressed }) => ({ width: '48.5%', height: 84, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed', borderColor: C.ink, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+            <Text style={{ fontFamily: F.anton, fontSize: 25, color: C.ink, textTransform: 'uppercase' }}>+ Your pack</Text>
+            <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: C.ink, opacity: 0.75 }}>Make your own deck</Text>
+          </Pressable>
+          {decks.map((d, k) => {
+            const on = picked.includes(deckKey(d));
             return (
-              <Pressable key={d.name} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => toggle(d.name)}
+              <Pressable key={deckKey(d)} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => toggle(deckKey(d))}
                 style={({ pressed }) => ({ width: '48.5%', height: 84, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? d.color : C.ink, borderWidth: 3, borderColor: C.ink, transform: [{ rotate: on ? (k % 2 ? '1.4deg' : '-1.4deg') : '0deg' }, { scale: pressed ? 0.96 : 1 }] })}>
                 <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 25, color: on ? C.ink : d.color, textTransform: 'uppercase' }}>{d.name}</Text>
                 <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: on ? C.ink : d.color, opacity: 0.75 }}>{d.words.length} cards</Text>
                 {on ? <View style={{ position: 'absolute', right: 8, top: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}><Icon name="tick" size={16} color={d.color} width={4} /></View> : null}
+                {d.key ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: on ? C.ink : C.cream, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: on ? C.cream : C.ink }}>Yours</Text></View> : null}
+                {d.key ? <Pressable accessibilityRole="button" accessibilityLabel={`Edit ${d.name}`} hitSlop={8} onPress={() => edit(d.key!.slice(3))} style={{ position: 'absolute', right: on ? 40 : 8, bottom: 6, minWidth: 40, height: 34, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: F.b8, fontSize: 12.5, color: on ? C.ink : d.color, textDecorationLine: 'underline' }}>Edit</Text></Pressable> : null}
                 {d.isNew ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: C.pink, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: C.white }}>New</Text></View> : null}
               </Pressable>
             );
@@ -135,7 +145,7 @@ export function Play() {
   const [flash, setFlash] = useState<Flash | null>(null);
   const [hint, setHint] = useState(true);
 
-  const words = useRef<string[]>(useApp.getState().words.length ? useApp.getState().words : buildWords(DECKS.map((d) => d.name))).current;
+  const words = useRef<string[]>(useApp.getState().words.length ? useApp.getState().words : buildWords(DECKS.map(deckKey))).current;
   const g = useRef({ phase: 'word' as 'word' | 'flash' | 'done', left: secs * 1000, endAt: Date.now() + secs * 1000, armed: false, paused: false, res: [] as [string, boolean][], lastOk: '', lastPass: '', flashId: 0, idx: 0 }).current;
 
   const drain = useRef(new Animated.Value(1)).current, flood = useRef(new Animated.Value(0)).current, floodOp = useRef(new Animated.Value(1)).current;
@@ -282,6 +292,7 @@ export function Results() {
   const out = useApp((s) => s.out);
   const results = useApp((s) => s.results);
   const picked = useApp((s) => s.settings.picked);
+  const packs = useApp((s) => s.settings.packs);
   const ins = useSafeAreaInsets();
   const k = useK();
   const later = useLater();
@@ -297,7 +308,7 @@ export function Results() {
     }
     later(n === 0 ? 400 : Math.max(50, 420 / got), () => { sfx('tap'); setN(n + 1); });
   }, [n, got, land, later]);
-  const next = () => { useApp.setState({ words: buildWords(picked.length ? picked : DECKS.map((d) => d.name)), results: [] }); out('fh-ready'); };
+  const next = () => { useApp.setState({ words: buildWords(picked.length ? picked : DECKS.map(deckKey), Math.random, allDecks(packs)), results: [] }); out('fh-ready'); };
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, flexDirection: 'row', gap: 30, paddingTop: 24, paddingBottom: 22 + ins.bottom, paddingLeft: 56 + ins.left, paddingRight: 40 + ins.right }}>
       <Animated.View style={{ width: 270 * k, justifyContent: 'center', opacity: rise }}>

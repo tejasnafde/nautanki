@@ -22,9 +22,36 @@ export function pickNoRepeat<T>(list: readonly T[], last: T | undefined, rnd: Rn
   return pick(rest.length ? rest : list, rnd);
 }
 
+export const deckKey = (d: Deck): string => d.key ?? d.name;
+
+// --- the user's own packs: made on the phone, kept on the phone ---
+export interface Pack { id: string; name: string; words: string[] }
+export const PACK_MIN = 5;
+export const PACK_MAX = 300;
+export const PACK_COLOR = '#fff4dc';
+/** Typed or pasted text, one card per line: trimmed, no blanks, no repeats (ignoring case), long lines cut. */
+export function parsePack(text: string): string[] {
+  const seen = new Set<string>(), out: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const w = line.replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!w || seen.has(w.toLowerCase())) continue;
+    seen.add(w.toLowerCase());
+    out.push(w);
+    if (out.length >= PACK_MAX) break;
+  }
+  return out;
+}
+export function packReady(name: string, words: readonly string[]): boolean {
+  return name.trim().length > 0 && words.length >= PACK_MIN;
+}
+/** Built-in decks plus the user's packs, as one list. */
+export function allDecks(packs: readonly Pack[]): Deck[] {
+  return [...packs.map((p) => ({ name: p.name, color: PACK_COLOR, key: `my:${p.id}`, words: p.words })), ...DECKS];
+}
+
 /** All words of the picked decks, without duplicates, shuffled. */
 export function buildWords(picked: readonly string[], rnd: Rnd = Math.random, decks: readonly Deck[] = DECKS): string[] {
-  const words = decks.filter((d) => picked.includes(d.name)).flatMap((d) => d.words);
+  const words = decks.filter((d) => picked.includes(deckKey(d))).flatMap((d) => d.words);
   return shuffle([...new Set(words)], rnd);
 }
 
@@ -84,7 +111,7 @@ export interface Deal { word: string; cat: string; imp: number }
 
 export function dealImposter(players: number, cat: string, rnd: Rnd = Math.random, decks: readonly Deck[] = DECKS): Deal {
   const name = cat === SURPRISE ? pick(IMPOSTER_CATS, rnd) : cat;
-  const deck = decks.find((d) => d.name === name) ?? decks[0]!;
+  const deck = decks.find((d) => deckKey(d) === name) ?? decks.find((d) => !d.key) ?? decks[0]!;
   const short = deck.words.filter((w) => w.length < 16);
   return { word: pick(short.length ? short : deck.words, rnd), cat: deck.name, imp: Math.min(players - 1, Math.floor(rnd() * players)) };
 }

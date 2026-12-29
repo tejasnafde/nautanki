@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, ScrollView, Text, TextInput, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IMPOSTER_CATS } from '../content/decks';
 import { buzz, sfx, stopSfx } from '../fx';
-import { IM_MAX, IM_MIN, SURPRISE, cleanNames, clock, dealImposter, pick } from '../logic';
+import { IM_MAX, IM_MIN, SURPRISE, allDecks, cleanNames, clock, dealImposter, pick } from '../logic';
 import { endRound, useApp, type Imposter } from '../store';
 import { BACK, C, F } from '../theme';
 import { Btn, Header, Icon, IconBtn, Rays, RaysFull, Ring, Rise, Screen, Toggle, mix, tween, useK, useLater } from '../ui';
@@ -16,7 +16,7 @@ function deal(): void {
   const s = useApp.getState();
   const names = cleanNames(s.settings.names);
   s.save(s.settings.tbOwn ? { names } : { names, tbPlayers: names.length });
-  setIm({ deal: dealImposter(names.length, s.im.cat), turn: 0, pick: -1 });
+  setIm({ deal: dealImposter(names.length, s.im.cat, Math.random, allDecks(s.settings.packs)), turn: 0, pick: -1 });
 }
 
 export function Setup() {
@@ -24,7 +24,9 @@ export function Setup() {
   const names = useApp((s) => s.settings.names);
   const save = useApp((s) => s.save);
   const im = useApp((s) => s.im);
+  const packs = useApp((s) => s.settings.packs);
   const ins = useSafeAreaInsets();
+  const cats = [{ key: SURPRISE, name: SURPRISE }, ...packs.map((p) => ({ key: `my:${p.id}`, name: p.name })), ...IMPOSTER_CATS.map((c) => ({ key: c as string, name: c as string }))];
   const label = { fontFamily: F.b8, fontSize: 14, color: C.white, opacity: 0.8, marginTop: 16, marginBottom: 8 } as const;
   return (
     <Screen bg={C.blue} style={{ paddingBottom: 0 }}>
@@ -57,10 +59,10 @@ export function Setup() {
         <Rise i={3}>
           <Text style={label}>Words from</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {[SURPRISE, ...IMPOSTER_CATS].map((c) => (
-              <Pressable key={c} accessibilityRole="button" accessibilityState={{ selected: im.cat === c }} onPress={() => { buzz('select'); setIm({ cat: c }); }}
-                style={({ pressed }) => ({ height: 46, paddingHorizontal: 16, borderRadius: 23, justifyContent: 'center', backgroundColor: im.cat === c ? C.cream : C.shade, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
-                <Text style={{ fontFamily: F.b8, fontSize: 16, color: im.cat === c ? C.ink : C.white }}>{c}</Text>
+            {cats.map((c) => (
+              <Pressable key={c.key} accessibilityRole="button" accessibilityState={{ selected: im.cat === c.key }} onPress={() => { buzz('select'); setIm({ cat: c.key }); }}
+                style={({ pressed }) => ({ height: 46, paddingHorizontal: 16, borderRadius: 23, justifyContent: 'center', backgroundColor: im.cat === c.key ? C.cream : C.shade, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
+                <Text style={{ fontFamily: F.b8, fontSize: 16, color: im.cat === c.key ? C.ink : C.white }}>{c.name}</Text>
               </Pressable>
             ))}
           </View>
