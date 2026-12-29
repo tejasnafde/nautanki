@@ -26,5 +26,5 @@ export const SPICY_BUTS: [string, string][] = [
   ['brings mummy along on the honeymoon', 'bring mummy along on the honeymoon'],
   ['double texts after being ghosted', 'double text after being ghosted'],
   ['kisses with the eyes open', 'kiss with the eyes open'],
-  ['thinks foreplay is asking "you awake?"', 'think foreplay is asking "you awake?"'],
+  ['thinks "you awake?" counts as romance', 'think "you awake?" counts as romance'],
 ];
