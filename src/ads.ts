@@ -4,7 +4,11 @@
 // The unit ids below are Google's public TEST units: they show test ads only.
 import { Platform } from 'react-native';
 
-const UNIT = Platform.OS === 'ios' ? 'ca-app-pub-3940256099942544/4411468910' : 'ca-app-pub-3940256099942544/1033173712';
+// Our interstitial units (AdMob apps "Nautanki", unit "nautanki-interstitial-after-round"). A development
+// build uses Google's test units, so nobody taps a real ad while testing.
+const UNIT = __DEV__
+  ? (Platform.OS === 'ios' ? 'ca-app-pub-3940256099942544/4411468910' : 'ca-app-pub-3940256099942544/1033173712')
+  : (Platform.OS === 'ios' ? 'ca-app-pub-8366452176995091/6646899744' : 'ca-app-pub-8366452176995091/3636546840');
 
 type Mod = typeof import('react-native-google-mobile-ads');
 type Interstitial = ReturnType<Mod['InterstitialAd']['createForAdRequest']>;
