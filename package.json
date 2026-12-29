@@ -40,12 +40,5 @@
     "@types/react": "~19.3.0",
     "typescript": "~6.0.3",
     "vitest": "^4.1.12"
-  },
-  "expo": {
-    "autolinking": {
-      "exclude": [
-        "react-native-purchases"
-      ]
-    }
   }
 }
