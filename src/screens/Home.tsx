@@ -6,6 +6,9 @@ import { useApp, type Route } from '../store';
 import { BACK, C, F } from '../theme';
 import { buyNoAds, restoreNoAds } from '../purchases';
 import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, SpicyBadge, Toggle, useEnter, useK, mix } from '../ui';
+import * as Clipboard from 'expo-clipboard';
+import * as Device from 'expo-device';
+import * as StoreReview from 'expo-store-review';
 
 /** Loops 0 to 1 and back with a pause: the small movements in the card art. */
 function useNod(period: number) {
@@ -149,10 +152,12 @@ export function NoAds() {
   );
 }
 
+/** The store page for this app, from playStoreUrl or appStoreUrl in app.json. Null hides the row. */
+const STORE_URL = StoreReview.storeUrl();
+
 /** A mail draft to the owner. A problem report lists the app and phone details in the draft, where the user can delete them. */
 function mailto(kind: 'Feedback' | 'Problem'): string {
-  const model = (Platform.constants as { Model?: string }).Model;
-  const details = kind === 'Problem' ? `\n\n---\nApp ${BRAND.version}\n${Platform.OS} ${Platform.Version}${model ? `\n${model}` : ''}` : '';
+  const details = kind === 'Problem' ? `\n\n---\nApp ${BRAND.version}\n${Platform.OS} ${Platform.Version}${Device.modelName ? `\n${Device.modelName}` : ''}` : '';
   return `mailto:${BRAND.email}?subject=${encodeURIComponent(`[${BRAND.name}] ${kind}`)}&body=${encodeURIComponent(details)}`;
 }
 
@@ -161,6 +166,7 @@ export function Settings() {
   const settings = useApp((s) => s.settings);
   const save = useApp((s) => s.save);
   const [noMail, setNoMail] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [ask18, setAsk18] = useState(false);
   const price = useApp((s) => s.price);
   const row = { paddingHorizontal: 18, minHeight: 62, borderBottomWidth: 1.5, borderBottomColor: C.ink } as const;
@@ -204,7 +210,20 @@ export function Settings() {
             <Icon name="next" size={18} color={C.mute} />
           </Pressable>
         ))}
-        {noMail ? <Text selectable style={{ fontFamily: F.b6, fontSize: 14, lineHeight: 20, color: C.mute, padding: 18 }}>No mail app opened. Write to <Text style={{ color: C.gold, fontFamily: F.b8 }}>{BRAND.email}</Text></Text> : null}
+        {STORE_URL ? (
+          <Pressable accessibilityRole="button" onPress={() => { void Linking.openURL(STORE_URL).catch(() => {}); }} style={[row, { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }]}>
+            <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.cream }}>Rate the app</Text>
+            <Icon name="next" size={18} color={C.mute} />
+          </Pressable>
+        ) : null}
+        {noMail ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', padding: 18 }}>
+            <Text selectable style={{ flex: 1, fontFamily: F.b6, fontSize: 14, lineHeight: 20, color: C.mute }}>No mail app opened. Write to <Text style={{ color: C.gold, fontFamily: F.b8 }}>{BRAND.email}</Text></Text>
+            <Pressable accessibilityRole="button" hitSlop={12} onPress={() => { void Clipboard.setStringAsync(BRAND.email); setCopied(true); }} style={{ paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: C.ink, justifyContent: 'center' }}>
+              <Text style={{ fontFamily: F.b8, fontSize: 14, color: C.cream }}>{copied ? 'Copied' : 'Copy'}</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </Rise>
       <Text style={{ marginTop: 18, textAlign: 'center', fontFamily: F.b6, fontSize: 13, color: 'rgba(255,244,220,0.4)' }}>{BRAND.name} {BRAND.version} · no account, no internet needed</Text>
       </ScrollView>

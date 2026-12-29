@@ -14,7 +14,13 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ]
+      ],
+      "playStoreUrl": "https://play.google.com/store/apps/details?id=app.tn07.nautanki",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#ffb81c"
+      }
     },
     "ios": {
       "bundleIdentifier": "app.tn07.nautanki",
@@ -65,6 +71,7 @@
         "android": "",
         "ios": ""
       }
-    }
+    },
+    "icon": "./assets/icon.png"
   }
 }
