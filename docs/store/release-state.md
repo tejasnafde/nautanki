@@ -27,37 +27,77 @@ Nothing has been sent to store review. That needs the owner's go.
 
 - **Android bundle.** Commit `ace7472`, run 52602201142: versionCode 3, signed on the Mac with
   `scripts/sign-aab.sh`, `greenlight playscan` 0 warnings, uploaded to the Play internal track as a DRAFT
-  release "3 (0.1.0)". Not rolled out.
+  release "3 (0.1.0)". Not rolled out. Still current: `main` has only lockfile, docs and screenshot commits
+  after `ace7472`, and the telemetry and consent commits (`ef051a2`, `9f52272`) are inside it. No
+  versionCode 4 is needed.
 - **iPhone build.** Commit `d9cdbeb`, run 52608090071: 0.1.0 build 1 is `VALID` in TestFlight
-  (ready for internal testing, expires 2027-03-29, minimum iOS 16.4). No tester group exists yet.
+  (expires 2027-03-29, minimum iOS 16.4). Sent for Apple's external beta review on 2026-12-30 with the
+  owner's yes: group "Nautanki testers", one tester, no public link.
 - **Telemetry.** Firebase Analytics and Crashlytics with a typed event list, error boundaries (root and one
   per game), consent gating in the EEA, UK and Switzerland (`WAIT_FOR_CONSENT` in `src/telemetry.ts`).
-- **Play.** Declarations, data safety (with crash logs), store settings, listing draft with the new
-  description and feature graphic, product and prices.
-- **App Store.** Subtitle, description, age rating, price schedule for the purchase. App Privacy answers
-  are saved but not published.
-- **Checked on the Galaxy M30s (Android 11).** All three games, custom pack, spicy mode, ad timing with test
-  ads and the feedback mail chooser at `641036f`; layout and the store price through RevenueCat on the
-  versionCode 2 build.
+- **Play.** Declarations, data safety (with crash logs), store settings, product and prices. Listing saved
+  as a draft on 2026-12-30 with all required fields: name, short and full description, icon, feature
+  graphic and 8 phone screenshots (order: home, 10 but, play, peek, reveal, decks, results, talk; home,
+  decks, play and results are the versionCode 3 retakes). The dashboard shows 10 of 11 setup tasks done;
+  the one left is the content rating.
+- **Play product.** `nautanki_remove_ads` has one purchase option, `lifetime`, and it is ACTIVE in 174
+  countries (INR 99.00, USD 2.99, GBP 2.99, EUR 2.99, CAD 3.99, AUD 4.99, AED 12.99, JPY 540).
+- **App Store.** Name, subtitle, description, keywords, promotional text, support URL, privacy URL, category
+  Games, age rating answers (17+), review contact and notes, app price schedule, purchase name, description
+  and prices. App Privacy answers are saved but not published.
+- **GitHub `release` environment.** `can_admins_bypass` is false (set and read back 2026-12-30), `main`
+  only, one required reviewer. Six iOS secrets, unchanged.
+- **Checked on the Galaxy M30s (Android 11), test-ads APK of versionCode 3, 2026-12-30.** All three games,
+  custom pack (kept across a crash), spicy mode (18+ sheet, no ad after a spicy round), a test ad after
+  the second round on the way out of results, store price on the remove-ads screen. Analytics: 43 uploads
+  accepted, events hold counts and fixed labels only, no typed text. Crash test: the test crash shows in
+  the Crashlytics console (1 crash, 1 user).
+- **Review prompt.** `review_prompt_asked` fired once, on leaving results after the third finished round,
+  with no ad on that exit and spicy mode off. That matches `reviewDue` in `src/logic.ts`. No change.
 
-## Not checked on a device
+## Not checked
 
-- The telemetry build on Android: analytics events, one test crash, the consent form.
-- A purchase and a restore, on either platform.
+- Analytics events in the Firebase console (the events report had not reached 30 Dec yet).
+- The consent form on a device. The build has no debug location.
+- A purchase and a restore, on either platform. A sideloaded build can show the price but not buy: it
+  needs an install from the Play internal track by a licence tester. The owner is one (list "Radix
+  internal").
 - Anything on a real iPhone. The iPhone build has only been compiled, signed and accepted by Apple.
   The iPad check (`docs/ipad-hand-check.md`) covers iPhone-size mode only; vibration and iPhone screen
   sizes stay untested.
+- Paid Apps Agreement: unsigned on 2026-12-17, not read since (the API does not show it and the browser
+  is not signed in to App Store Connect).
 
-## Not done
+## Missing before a review could be sent
 
-- M30s: install the test-ads APK, check events and a test crash, retake the decks screenshot, then upload
-  the changed screenshots to Play and do the listing's final Save with the AI label.
-- TestFlight: an internal tester group with the owner's user, then the iPad check.
-- Apple: iPhone screenshots, the purchase's review screenshot (it is `MISSING_METADATA` until then),
-  publish App Privacy, attach build 1 to the version.
-- Owner by hand: Play content rating, merging the privacy PR, the go for review.
-- RevenueCat Play credentials were uploaded 2026-12-29 23:30 IST and can take 36 hours to validate. A real
-  purchase test needs an internal testing rollout and a tester.
+Play:
+
+- Content rating (IARC): the owner, by hand.
+- Internal track: no tester list is ticked, and the draft release is not rolled out. Both wait for the
+  owner's yes.
+- The listing's Review step has "Label assets as created or edited using AI" selected, but no single
+  asset is labelled. The icon and feature graphic are drawn by `scripts/gen-icon.mjs`. Whether to label
+  them is the owner's declaration.
+- "Send for review" on Publishing overview: the owner's go.
+
+App Store:
+
+- Screenshots: none uploaded, for any size. One iPhone set is required (6.9 inch: 1320 x 2868 or
+  1290 x 2796, landscape allowed). No real iPhone screenshots exist. The iPad cannot make them: in
+  iPhone-size mode it saves an iPad-size picture with black bars. Ways without a simulator on this Mac:
+  a simulator on the GitHub macOS runner (a new workflow, about one run), or a borrowed iPhone with
+  TestFlight.
+- The purchase's review screenshot. `nautanki_remove_ads` is `MISSING_METADATA` until it has one.
+- Build 1 is not attached to version 0.1.0.
+- App Privacy: Publish.
+- Paid Apps Agreement must be active or the purchase cannot be sold.
+- Korea: no GRAC classification number. Only needed if the game is sold in Korea; otherwise remove
+  Korea from availability.
+
+Other:
+
+- Owner by hand: merging the privacy PR, the go for review.
+- RevenueCat Play credentials were uploaded 2026-12-29 23:30 IST and can take 36 hours to validate.
 - Later: crash alert relay, store links in AdMob after release, review notification emails,
   `play-publisher@teejayproject` release access.
 
