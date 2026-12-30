@@ -1,6 +1,7 @@
 # Takes the App Store screenshots on a simulator on GitHub's macOS runner. Start it by hand.
 # No signing and no release secrets: it builds for the simulator with APP_SHOTS=1 (no ads, no consent form,
 # no telemetry), runs .maestro/shots.yaml and uploads the pictures as an artifact.
+# A stuck build ends itself after 60 minutes with a log.
 # To copy this to another app: docs/store/screenshots-ios.md.
 name: screenshots-ios
 on:
@@ -19,33 +20,18 @@ env:
   MAESTRO_VERSION: cli-2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
 jobs:
-  shots:
+  # Two jobs, so a failed screenshot flow can be rerun ("Re-run failed jobs") without another build.
+  build:
     runs-on: ${{ inputs.runner }}
-    timeout-minutes: 90
+    timeout-minutes: 80
     env:
       APP_SHOTS: "1" # read by app.config.js
       EXPO_NO_TELEMETRY: "1"
       CI: "1"
-      MAESTRO_CLI_NO_ANALYTICS: "1"
-      MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # First, so a runner without a 6.9 inch iPhone fails in a minute and not after the build.
-      - name: Pick a 6.9 inch iPhone
-        run: |
-          set -euo pipefail
-          xcrun simctl list devices available | grep -E 'iPhone|^--' | tail -30
-          UDID=$(xcrun simctl list devices available -j | python3 -c '
-          import json, sys
-          ds = [d for r, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True) if "iOS" in r for d in l]
-          for want in ("iPhone 17 Pro Max", "iPhone 16 Pro Max"):
-              for d in ds:
-                  if d["name"] == want:
-                      print(d["udid"]); sys.exit(0)
-          sys.exit("no 6.9 inch iPhone simulator on this runner")')
-          echo "UDID=$UDID" >> "$GITHUB_ENV"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -64,17 +50,69 @@ jobs:
         run: |
           set -o pipefail
           pod install --repo-update | tail -40
+      # A run on 2026-12-30 sat here for 85 minutes until the runner lost contact, and left no log. So:
+      # no simulator is touched in this job, only the runner's own architecture is built, one core is left
+      # free, xcodebuild runs at low priority, and memory, disk and progress are printed every minute.
       - name: Build for the simulator
+        timeout-minutes: 60
         run: |
           set -o pipefail
           WS=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
-            -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$RUNNER_TEMP/dd" ONLY_ACTIVE_ARCH=YES build \
-            | grep -E '(: error:|^error|^\*\* |^ld: |Undefined symbols)' || true
+          LOG="$RUNNER_TEMP/xcodebuild.log"; : > "$LOG"
+          JOBS=$(( $(sysctl -n hw.ncpu) - 1 )); [ "$JOBS" -ge 2 ] || JOBS=2
+          echo "arch $(uname -m), $(sysctl -n hw.ncpu) cores, $(( $(sysctl -n hw.memsize) / 1073741824 )) GB, $JOBS jobs"
+          ( while sleep 60; do
+              echo "$(date +%H:%M) $(memory_pressure | tail -1) | disk free $(df -h / | awk 'NR==2 {print $4}') | $(wc -l < "$LOG" | tr -d ' ') lines | $(tail -1 "$LOG" | cut -c1-120)"
+            done ) &
+          MON=$!
+          nice -n 10 xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" -jobs "$JOBS" \
+            ARCHS="$(uname -m)" ONLY_ACTIVE_ARCH=NO build > "$LOG" 2>&1 || true
+          kill "$MON" || true
+          grep -E '(: error:|^error|^\*\* |^ld: |Undefined symbols)' "$LOG" | head -60 || true
           APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app | head -1)
           test -d "$APP"
-          echo "APP=$APP" >> "$GITHUB_ENV"
+          tar -C "$(dirname "$APP")" -cf "$RUNNER_TEMP/app.tar" "$(basename "$APP")"
+      - name: Where the build stopped
+        if: failure()
+        run: tail -40 "$RUNNER_TEMP/xcodebuild.log" | cut -c1-300
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-simulator-app
+          path: ${{ runner.temp }}/app.tar
+          if-no-files-found: error
+          retention-days: 7
+  shots:
+    needs: build
+    runs-on: ${{ inputs.runner }} # the same architecture as the build
+    timeout-minutes: 40
+    env:
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ios-simulator-app
+          path: ${{ runner.temp }}/in
+      - name: Pick a 6.9 inch iPhone
+        run: |
+          set -euo pipefail
+          xcrun simctl list devices available | grep -E 'iPhone|^--' | tail -30
+          UDID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          ds = [d for r, l in sorted(json.load(sys.stdin)["devices"].items(), reverse=True) if "iOS" in r for d in l]
+          for want in ("iPhone 17 Pro Max", "iPhone 16 Pro Max"):
+              for d in ds:
+                  if d["name"] == want:
+                      print(d["udid"]); sys.exit(0)
+          sys.exit("no 6.9 inch iPhone simulator on this runner")')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          mkdir "$RUNNER_TEMP/app" && tar -C "$RUNNER_TEMP/app" -xf "$RUNNER_TEMP/in/app.tar"
+          echo "APP=$(ls -d "$RUNNER_TEMP"/app/*.app | head -1)" >> "$GITHUB_ENV"
       - name: Maestro
         run: |
           set -euo pipefail
