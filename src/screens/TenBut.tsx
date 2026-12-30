@@ -6,7 +6,7 @@ import { finishFeature, startFeature } from '../feature';
 import { buzz, sfx, stopSfx } from '../fx';
 import { TENBUT_MAX_PLAYERS, TENBUT_MIN_PLAYERS, countSpin, pickNoRepeat, rand10, spinDelays } from '../logic';
 import { endRound, useApp } from '../store';
-import { BACK, C, EXPO, F } from '../theme';
+import { BACK, C, EXPO, F, anton, shri } from '../theme';
 import { IconBtn, Pop, RaysFull, Ring, Rise, Screen, Seg, SpicyBadge, mix, tween, useK, useLater } from '../ui';
 
 const HOLD_MS = 650;
@@ -130,11 +130,11 @@ export function TenBut() {
       <Rise i={2} style={{ height: 250 * k, justifyContent: 'center' }}>
         <Animated.View style={{ transform: [{ scale: mix(land, 1.7, 1) }, { rotate: land.interpolate({ inputRange: [0, 1], outputRange: ['-9deg', '0deg'] }) }, { translateX: mix(jit, 0, 2) }, { translateY: mix(jit, 0, -3) }] }}>
           <Animated.View style={{ opacity: mix(roll, 0.25, 1), transform: [{ translateY: mix(roll, -90 * k, 0) }, { scaleY: mix(roll, 1.25, 1) }] }}>
-            <Pop text={num == null ? '?' : String(num)} shadow={C.ink} d={8} style={{ fontFamily: F.shri, fontSize: 230 * k, lineHeight: 250 * k, color: C.gold, textAlign: 'center', minWidth: width * 0.8, fontVariant: ['tabular-nums'] }} />
+            <Pop text={num == null ? '?' : String(num)} shadow={C.ink} d={8} style={{ ...shri(230 * k, 250 * k), color: C.gold, textAlign: 'center', minWidth: width * 0.8, fontVariant: ['tabular-nums'] }} />
           </Animated.View>
         </Animated.View>
       </Rise>
-      <Rise i={3}><View style={{ transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.shri, fontSize: 62 * k, lineHeight: 70 * k, color: C.ink }}>but...</Text></View></Rise>
+      <Rise i={3}><View style={{ transform: [{ rotate: '-4deg' }] }}><Text style={{ ...shri(62 * k, 70 * k), color: C.ink }}>but...</Text></View></Rise>
 
       <Rise i={4} style={{ minHeight: 84, marginTop: 10, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' }}>
         {but ? (
@@ -154,7 +154,7 @@ export function TenBut() {
         <Ring size={156} stroke={9} p={ring} color={C.white} />
         <Pressable accessibilityRole="button" accessibilityLabel="Hold to spin" onPressIn={press} onPressOut={release}
           style={{ width: 132, height: 132, borderRadius: 66, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', boxShadow: down ? '0px 3px 0px rgba(0,0,0,0.4)' : '0px 8px 0px rgba(0,0,0,0.4)', transform: [{ translateY: down ? 5 : 0 }, { scale: down ? 0.96 : 1 }] }}>
-          <Text style={{ fontFamily: F.anton, fontSize: 30, color: C.gold, letterSpacing: 1 }}>HOLD</Text>
+          <Text style={{ ...anton(30), color: C.gold, letterSpacing: 1 }}>HOLD</Text>
         </Pressable>
       </Rise>
       <Rise i={6}><Text style={{ fontFamily: F.b7, fontSize: 14, color: C.white, opacity: 0.9, marginTop: 12 }}>{sub}</Text></Rise>

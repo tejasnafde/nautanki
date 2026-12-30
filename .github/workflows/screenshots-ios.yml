@@ -43,6 +43,12 @@ jobs:
           node-version: 24
       - name: Install
         run: npm ci || npm install
+      # The Mac that writes this code runs no typecheck or tests, so they run here, before the long build.
+      - name: Typecheck and tests
+        run: |
+          set -o pipefail
+          npm run typecheck 2>&1 | tail -40
+          npm test 2>&1 | tail -40
       # Public values, kept out of git all the same. The proven build path has them; APP_SHOTS keeps telemetry off.
       - name: Firebase config
         env:

@@ -4,7 +4,7 @@ import { Animated, Easing, Pressable, Text, View, useWindowDimensions, type Styl
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { buzz } from './fx';
-import { BACK, C, EXPO, F } from './theme';
+import { BACK, C, EXPO, F, anton } from './theme';
 
 /** Sizes in the design are for a 390 point wide phone. Multiply by this on other phones. */
 export function useK(): number {
@@ -103,7 +103,7 @@ export function Btn({ label, onPress, bg = C.gold, fg = C.ink, disabled, flat, h
         flat ? { transform: [{ scale: pressed ? 0.96 : 1 }] } : { borderWidth: 3, borderColor: C.black, boxShadow: pressed || disabled ? '0px 2px 0px #000000' : '0px 6px 0px #000000', transform: [{ translateY: pressed ? 4 : 0 }] },
         style,
       ]}>
-      <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: size, color: fg, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...anton(size), color: fg, textTransform: 'uppercase', letterSpacing: 0.5 }}>{label}</Text>
     </Pressable>
   );
 }
@@ -170,7 +170,7 @@ export function Header({ title, onBack, color = C.ink, btn = C.shade }: { title:
   return (
     <Rise style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <IconBtn name="back" label="Back" onPress={onBack} bg={btn} color={color} />
-      <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, fontFamily: F.anton, fontSize: 40 * k, color, textTransform: 'uppercase' }}>{title}</Text>
+      <Text numberOfLines={1} adjustsFontSizeToFit style={{ flex: 1, ...anton(40 * k), color, textTransform: 'uppercase' }}>{title}</Text>
     </Rise>
   );
 }

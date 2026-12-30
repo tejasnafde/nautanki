@@ -6,7 +6,7 @@ import { finishFeature, startFeature } from '../feature';
 import { buzz, sfx, stopSfx } from '../fx';
 import { IM_MAX, IM_MIN, SURPRISE, allDecks, cleanNames, clock, dealImposter, deckId, pick } from '../logic';
 import { endRound, useApp, type Imposter } from '../store';
-import { BACK, C, F } from '../theme';
+import { BACK, C, F, anton, shri } from '../theme';
 import { Btn, Header, Icon, IconBtn, Rays, RaysFull, Ring, Rise, Screen, Toggle, mix, tween, useK, useLater } from '../ui';
 
 const setIm = (p: Partial<Imposter>) => useApp.setState((s) => ({ im: { ...s.im, ...p } }));
@@ -108,20 +108,20 @@ export function Pass() {
       </Rise>
       <Rise i={1} style={{ alignItems: 'center', alignSelf: 'stretch' }}>
         <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.mute, marginTop: 18 }}>Pass the phone to</Text>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 92 * k, lineHeight: 100 * k, color: C.cream, textTransform: 'uppercase', textAlign: 'center' }}>{names[im.turn]}</Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...anton(92 * k, 100 * k), color: C.cream, textTransform: 'uppercase', textAlign: 'center' }}>{names[im.turn]}</Text>
       </Rise>
       <Rise i={2} style={{ flex: 1, alignSelf: 'stretch', marginVertical: 16 }}>
         <Pressable accessibilityRole="button" accessibilityLabel="Hold to peek at your word" onPressIn={open} onPressOut={close} onLayout={(e) => setH(e.nativeEvent.layout.height)}
           style={{ flex: 1, borderRadius: 30, borderWidth: 4, borderColor: C.gold, backgroundColor: C.ink2, overflow: 'hidden' }}>
           <View style={{ height: '62%', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, gap: 6 }}>
             <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.gold }}>{isImp ? 'You are the' : 'Your word'}</Text>
-            <Text numberOfLines={2} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 80 * k, lineHeight: 84 * k, color: C.cream, textTransform: 'uppercase', textAlign: 'center' }}>{isImp ? 'Imposter' : d.word}</Text>
+            <Text numberOfLines={2} adjustsFontSizeToFit style={{ ...anton(80 * k, 84 * k), color: C.cream, textTransform: 'uppercase', textAlign: 'center' }}>{isImp ? 'Imposter' : d.word}</Text>
             <Text style={{ fontFamily: F.b7, fontSize: 16, color: C.mute, textAlign: 'center' }}>{isImp ? (im.hint ? `The category is ${d.cat}. Blend in.` : 'No hints. Listen and bluff.') : `Category: ${d.cat}`}</Text>
           </View>
           <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#291f36', transform: [{ translateY: mix(shut, 0, -h * 0.97) }] }}>
             {Array.from({ length: Math.ceil(h / 28) }, (_, i) => <View key={i} style={{ height: 24, marginBottom: 4, backgroundColor: '#3b2f4c' }} />)}
             <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-              <Text style={{ fontFamily: F.anton, fontSize: 44 * k, color: C.gold, textTransform: 'uppercase' }}>Hold to peek</Text>
+              <Text style={{ ...anton(44 * k), color: C.gold, textTransform: 'uppercase' }}>Hold to peek</Text>
               <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>Cover the screen. Let go to hide.</Text>
             </View>
             <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 18, backgroundColor: C.gold }} />
@@ -154,12 +154,12 @@ export function Talk() {
   return (
     <Screen bg={C.blue} style={{ alignItems: 'center' }}>
       <Rays size={520} color="rgba(0,0,0,0.11)" style={{ right: -240, top: -260 }} />
-      <Rise><Text style={{ fontFamily: F.anton, fontSize: 88 * k, lineHeight: 92 * k, color: C.white, textTransform: 'uppercase', textAlign: 'center', marginTop: 18 }}>Talk it{'\n'}out</Text></Rise>
+      <Rise><Text style={{ ...anton(88 * k, 92 * k, 18), color: C.white, textTransform: 'uppercase', textAlign: 'center' }}>Talk it{'\n'}out</Text></Rise>
       <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 18, lineHeight: 25, color: C.white, textAlign: 'center', marginTop: 12 }}><Text style={{ fontFamily: F.b8, color: C.gold }}>{first}</Text> starts. Go round the circle: one clue word each, twice.</Text></Rise>
       <Rise i={2} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 230, height: 230, alignItems: 'center', justifyContent: 'center' }}>
           <Ring size={230} stroke={14} p={left / TALK_SECS} color={C.cream} />
-          <Text style={{ fontFamily: F.anton, fontSize: 74, color: C.white, fontVariant: ['tabular-nums'] }}>{left <= 0 ? 'Vote!' : clock(left)}</Text>
+          <Text style={{ ...anton(74), color: C.white, fontVariant: ['tabular-nums'] }}>{left <= 0 ? 'Vote!' : clock(left)}</Text>
         </View>
       </Rise>
       <Rise i={3} style={{ alignSelf: 'stretch' }}><Btn label="Time to vote" bg={C.cream} onPress={() => go('im-vote')} /></Rise>
@@ -174,14 +174,14 @@ export function Vote() {
   const [sel, setSel] = useState(-1);
   return (
     <Screen bg={C.blue}>
-      <Rise><Text style={{ fontFamily: F.anton, fontSize: 60 * k, lineHeight: 64 * k, color: C.white, textTransform: 'uppercase', marginTop: 10 }}>Who is the imposter?</Text></Rise>
+      <Rise><Text style={{ ...anton(60 * k, 64 * k, 10), color: C.white, textTransform: 'uppercase' }}>Who is the imposter?</Text></Rise>
       <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 16, lineHeight: 21, color: C.white, marginTop: 8 }}>Count to three, then everybody point. Tap whoever gets the most fingers.</Text></Rise>
       <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignContent: 'center', rowGap: 10, paddingVertical: 14 }}>
         {names.map((n, i) => (
           <Rise key={i} i={2 + i * 0.8} style={{ width: '48.5%' }}>
             <Pressable accessibilityRole="button" accessibilityState={{ selected: sel === i }} onPress={() => { setSel(i); sfx('tap'); buzz('select'); }}
               style={({ pressed }) => ({ height: 76, borderRadius: 20, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: sel === i ? C.red : C.ink, transform: [{ rotate: sel === i ? '-2deg' : '0deg' }, { scale: pressed ? 0.96 : 1 }] })}>
-              <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 30, color: sel === i ? C.ink : C.cream, textTransform: 'uppercase' }}>{n}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...anton(30), color: sel === i ? C.ink : C.cream, textTransform: 'uppercase' }}>{n}</Text>
             </Pressable>
           </Rise>
         ))}
@@ -251,11 +251,11 @@ export function Reveal() {
         <Animated.View style={{ position: 'absolute', width: 260, height: 260, borderRadius: 130, borderWidth: 10, borderColor: C.gold, opacity: stage === 'drum' ? mix(ring, 0.9, 0) : 0, transform: [{ scale: mix(ring, 0.3, 3.4) }] }} />
         {stage === 'drum' ? <Text style={{ fontFamily: F.b7, fontSize: 20, color: C.mute }}>You voted for</Text> : null}
         <Animated.View style={{ alignSelf: 'stretch', transform: [{ scale: beat }] }}>
-          <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 96 * k, lineHeight: 102 * k, color: st.fg, textTransform: 'uppercase', textAlign: 'center' }}>{name}</Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...anton(96 * k, 102 * k), color: st.fg, textTransform: 'uppercase', textAlign: 'center' }}>{name}</Text>
         </Animated.View>
-        {stage === 'drum' ? <Text style={{ fontFamily: F.shri, fontSize: 40 * k, color: C.gold }}>is...</Text> : (
+        {stage === 'drum' ? <Text style={{ ...shri(40 * k), color: C.gold }}>is...</Text> : (
           <Animated.View style={{ alignSelf: 'stretch', opacity: slam.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }), transform: [{ scale: mix(slam, 2.2, 1) }, { rotate: slam.interpolate({ inputRange: [0, 1], outputRange: ['-6deg', '0deg'] }) }] }}>
-            <Text numberOfLines={2} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: (stage === 'escaped' ? 64 : 80) * k, lineHeight: (stage === 'escaped' ? 68 : 84) * k, color: st.fg, textTransform: 'uppercase', textAlign: 'center' }}>{st.text}</Text>
+            <Text numberOfLines={2} adjustsFontSizeToFit style={{ ...anton((stage === 'escaped' ? 64 : 80) * k, (stage === 'escaped' ? 68 : 84) * k), color: st.fg, textTransform: 'uppercase', textAlign: 'center' }}>{st.text}</Text>
           </Animated.View>
         )}
         {done ? (

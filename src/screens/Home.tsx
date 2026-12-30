@@ -4,7 +4,7 @@ import { BRAND } from '../brand';
 import { track } from '../events';
 import { buzz, sfx } from '../fx';
 import { useApp, type Route } from '../store';
-import { BACK, C, F } from '../theme';
+import { BACK, C, F, anton, shri } from '../theme';
 import { buyNoAds, restoreNoAds } from '../purchases';
 import { openMail } from '../report';
 import { TEST_TOOLS, testCrash } from '../telemetry';
@@ -59,13 +59,12 @@ export function Home() {
   const save = useApp((s) => s.save);
   const k = useK();
   const nod = useNod(2600), peek = useNod(3400);
-  const name = { fontFamily: F.anton, textTransform: 'uppercase' as const };
   return (
     <Screen>
       <Rise style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
         <View style={{ flex: 1 }}>
           <View style={{ alignSelf: 'flex-start', transform: [{ rotate: '-3deg' }] }}>
-            <Pop fit text={BRAND.name} shadow={C.pink} d={4} style={{ fontFamily: F.shri, fontSize: 52 * k, lineHeight: 64 * k, color: C.gold }} />
+            <Pop fit text={BRAND.name} shadow={C.pink} d={4} style={{ ...shri(52 * k, 64 * k), color: C.gold }} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
             <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>Party games on one phone</Text>
@@ -78,18 +77,18 @@ export function Home() {
       {/* Cards share the height; on a short phone they keep their floor and the list scrolls. */}
       <ScrollView showsVerticalScrollIndicator={false} style={{ flex: 1, marginTop: 8, marginHorizontal: -8 }} contentContainerStyle={{ flexGrow: 1, gap: 16, paddingTop: 8, paddingBottom: 10, paddingHorizontal: 8 }}>
         <Card i={1} to="fh-decks" bg={C.gold} fg={C.ink} rot="-1.6deg" rays meta="2+ players · sideways" sub="Phone on your forehead. Friends give clues, you guess."
-          title={<Text style={[name, { fontSize: 54 * k, lineHeight: 58 * k, color: C.ink }]}>Forehead</Text>}
+          title={<Text style={{ ...anton(54 * k, 58 * k), textTransform: 'uppercase', color: C.ink }}>Forehead</Text>}
           art={<Animated.View style={{ position: 'absolute', right: 22, top: '22%', width: 62, height: 104, borderRadius: 14, borderWidth: 5, borderColor: C.ink, backgroundColor: C.cream, alignItems: 'center', justifyContent: 'center', gap: 7, transform: [{ rotate: nod.interpolate({ inputRange: [0, 1], outputRange: ['14deg', '34deg'] }) }] }}>
             <View style={{ width: 32, height: 7, borderRadius: 4, backgroundColor: C.ink }} /><View style={{ width: 32, height: 7, borderRadius: 4, backgroundColor: C.ink }} />
           </Animated.View>} />
         <Card i={2} to="tb" bg={C.pink} fg={C.white} rot="1.3deg" meta="Any group" sub="Spin a number, then argue."
           title={<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text style={[name, { fontSize: 40 * k, lineHeight: 46 * k, color: C.white }]}>He's a</Text>
-            <View style={{ transform: [{ rotate: '-7deg' }], marginTop: -8 * k }}><Pop text="10" shadow={C.ink} d={4} style={{ fontFamily: F.shri, fontSize: 58 * k, lineHeight: 64 * k, color: C.gold }} /></View>
-            <Text style={[name, { fontSize: 40 * k, lineHeight: 46 * k, color: C.white }]}>but...</Text>
+            <Text style={{ ...anton(40 * k, 46 * k), textTransform: 'uppercase', color: C.white }}>He's a</Text>
+            <View style={{ transform: [{ rotate: '-7deg' }], marginTop: -8 * k }}><Pop text="10" shadow={C.ink} d={4} style={{ ...shri(58 * k, 64 * k), color: C.gold }} /></View>
+            <Text style={{ ...anton(40 * k, 46 * k), textTransform: 'uppercase', color: C.white }}>but...</Text>
           </View>} />
         <Card i={3} to="im-setup" bg={C.blue} fg={C.white} rot="-0.9deg" meta="3 to 10 players" sub="Everyone knows the word except one of you."
-          title={<Text style={[name, { fontSize: 54 * k, lineHeight: 58 * k, color: C.white }]}>Imposter</Text>}
+          title={<Text style={{ ...anton(54 * k, 58 * k), textTransform: 'uppercase', color: C.white }}>Imposter</Text>}
           art={<View style={{ position: 'absolute', right: 16, top: 12, flexDirection: 'row', gap: 7 }}>
             {[0, 1, 2, 3].map((n) => n === 2
               ? <Animated.View key={n} style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: C.red, borderWidth: 3, borderColor: C.ink, flexDirection: 'row', gap: 4, justifyContent: 'center', paddingTop: 7, transform: [{ translateY: peek.interpolate({ inputRange: [0, 1], outputRange: [0, -9] }) }] }}>
@@ -115,7 +114,7 @@ function Sheet18({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   const ins = useSafeAreaInsets();
   return (
     <Animated.View style={{ padding: 22, paddingBottom: 18 + ins.bottom, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: C.red, transform: [{ translateY: mix(v, 400, 0) }] }}>
-      <Text style={{ fontFamily: F.anton, fontSize: 54, color: C.ink, textTransform: 'uppercase' }}>Spicy mode</Text>
+      <Text style={{ ...anton(54), color: C.ink, textTransform: 'uppercase' }}>Spicy mode</Text>
       <Text style={{ fontFamily: F.b7, fontSize: 16, lineHeight: 22, color: C.ink, marginTop: 8, marginBottom: 18 }}>For adults only. It adds the After dark deck and cheekier "but" lines. They are suggestive, not explicit. No ads are shown while it is on, and a badge shows that it is on.</Text>
       <Btn label="I am 18 or older. Turn it on" bg={C.ink} fg={C.cream} size={21} onPress={onYes} />
       <Pressable accessibilityRole="button" onPress={onNo} style={{ minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 6 }}>
@@ -142,7 +141,7 @@ export function NoAds() {
     <Screen bg={C.gold} style={{ alignItems: 'center' }}>
       <RaysFull />
       <View style={{ alignSelf: 'stretch' }}><IconBtn name="back" label="Back" color={C.ink} onPress={() => go('settings')} /></View>
-      <Rise><Text style={{ fontFamily: F.anton, fontSize: 104 * k, lineHeight: 106 * k, color: C.ink, textTransform: 'uppercase', textAlign: 'center', marginTop: 24 }}>No more{'\n'}ads</Text></Rise>
+      <Rise><Text style={{ ...anton(104 * k, 106 * k, 24), color: C.ink, textTransform: 'uppercase', textAlign: 'center' }}>No more{'\n'}ads</Text></Rise>
       <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 17, lineHeight: 24, color: C.ink, textAlign: 'center', marginTop: 12 }}>{owned ? 'The ads are gone for good. Thank you.' : 'Pay once and the ads are gone for good. Nothing else changes, every game is already free.'}</Text></Rise>
       <View style={{ flex: 1 }} />
       {note ? <Text style={{ fontFamily: F.b7, fontSize: 14, color: C.ink, marginBottom: 10, textAlign: 'center' }}>{note}</Text> : null}

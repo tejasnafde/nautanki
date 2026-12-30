@@ -9,7 +9,7 @@ import { abandonFeature, finishFeature, startFeature } from '../feature';
 import { buzz, sfx } from '../fx';
 import { allDecks, buildWords, deckId, deckKey, pickNoRepeat, shuffle, tiltStep } from '../logic';
 import { endRound, useApp } from '../store';
-import { BACK, C, EXPO, F } from '../theme';
+import { BACK, C, EXPO, F, anton, shri } from '../theme';
 import { Btn, Header, Icon, IconBtn, Pop, Rays, RaysFull, Rise, Screen, Seg, mix, tween, useEnter, useK, useLater } from '../ui';
 
 // Android reports +1 g on z with the screen up; iOS reports -1. tiltStep wants "screen to the floor" below zero.
@@ -56,7 +56,7 @@ export function Decks() {
       <Rise i={4} style={{ flex: 1, marginHorizontal: -20 }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 150 + ins.bottom }}>
           <Pressable accessibilityRole="button" onPress={() => edit(null)} style={({ pressed }) => ({ width: '48.5%', height: 84, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 3, borderStyle: 'dashed', borderColor: C.ink, transform: [{ scale: pressed ? 0.96 : 1 }] })}>
-            <Text style={{ fontFamily: F.anton, fontSize: 25, color: C.ink, textTransform: 'uppercase' }}>+ Your pack</Text>
+            <Text style={{ ...anton(25), color: C.ink, textTransform: 'uppercase' }}>+ Your pack</Text>
             <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: F.b7, fontSize: 12.5, color: C.ink, opacity: 0.75 }}>Type your own words</Text>
           </Pressable>
           {decks.map((d, k) => {
@@ -64,7 +64,7 @@ export function Decks() {
             return (
               <Pressable key={deckKey(d)} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => toggle(deckKey(d))}
                 style={({ pressed }) => ({ width: '48.5%', height: 84, borderRadius: 20, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: on ? d.color : C.ink, borderWidth: 3, borderColor: C.ink, transform: [{ rotate: on ? (k % 2 ? '1.4deg' : '-1.4deg') : '0deg' }, { scale: pressed ? 0.96 : 1 }] })}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 25, color: on ? C.ink : d.color, textTransform: 'uppercase' }}>{d.name}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...anton(25), color: on ? C.ink : d.color, textTransform: 'uppercase' }}>{d.name}</Text>
                 <Text style={{ fontFamily: F.b7, fontSize: 12.5, color: on ? C.ink : d.color, opacity: 0.75 }}>{d.words.length} cards</Text>
                 {on ? <View style={{ position: 'absolute', right: 8, top: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}><Icon name="tick" size={16} color={d.color} width={4} /></View> : null}
                 {d.key && d.key !== 'spicy' ? <View style={{ position: 'absolute', left: 10, top: -9, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: on ? C.ink : C.cream, transform: [{ rotate: '-4deg' }] }}><Text style={{ fontFamily: F.b8, fontSize: 11, color: on ? C.cream : C.ink }}>Yours</Text></View> : null}
@@ -101,7 +101,7 @@ export function Ready() {
     <Pressable style={{ flex: 1 }} onPress={start} accessibilityRole="button" accessibilityLabel="Start the round">
       <Screen bg={C.gold} style={{ alignItems: 'center', justifyContent: 'center' }}>
         <RaysFull />
-        <Rise><Text style={{ fontFamily: F.anton, fontSize: 96 * k, lineHeight: 98 * k, color: C.ink, textTransform: 'uppercase', textAlign: 'center' }}>Put it on{'\n'}your forehead</Text></Rise>
+        <Rise><Text style={{ ...anton(96 * k, 98 * k), color: C.ink, textTransform: 'uppercase', textAlign: 'center' }}>Put it on{'\n'}your forehead</Text></Rise>
         <Rise i={1}><Text style={{ fontFamily: F.b7, fontSize: 20, color: C.ink, marginTop: 6 }}>Screen facing your friends. No peeking.</Text></Rise>
         <Rise i={2}><Animated.View style={{ marginTop: 14, paddingHorizontal: 24, paddingVertical: 11, borderRadius: 99, backgroundColor: C.ink, transform: [{ scale: mix(breathe, 1, 1.06) }] }}><Text style={{ fontFamily: F.b8, fontSize: 19, color: C.gold }}>Tap to start</Text></Animated.View></Rise>
         <IconBtn name="back" label="Back" color={C.ink} onPress={() => go('fh-decks')} style={{ position: 'absolute', left: 18, top: 18 }} />
@@ -130,7 +130,7 @@ export function Count() {
       <RaysFull color="rgba(0,0,0,0.15)" secs={14} />
       <Animated.View style={{ position: 'absolute', width: 300, height: 300, borderRadius: 150, borderWidth: 16, borderColor: C.cream, opacity: mix(ring, 0.9, 0), transform: [{ scale: mix(ring, 0.3, 3.4) }] }} />
       <Animated.View style={{ opacity: slam.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 1] }), transform: [{ scale }, { rotate: slam.interpolate({ inputRange: [0, 0.32, 1], outputRange: ['-10deg', '0deg', '0deg'] }) }] }}>
-        <Pop text={n ? String(n) : 'GO!'} shadow={C.ink} d={10} style={{ fontFamily: F.anton, fontSize: (n ? 300 : 230) * k, lineHeight: (n ? 310 : 240) * k, color: C.cream, textAlign: 'center' }} />
+        <Pop text={n ? String(n) : 'GO!'} shadow={C.ink} d={10} style={{ ...anton((n ? 300 : 230) * k, (n ? 310 : 240) * k), color: C.cream, textAlign: 'center' }} />
       </Animated.View>
     </Screen>
   );
@@ -258,15 +258,15 @@ export function Play() {
       </View>
       <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderWidth: 12, borderColor: C.red, opacity: alarm }} />
 
-      <Animated.Text style={{ position: 'absolute', top: 24, alignSelf: 'center', fontFamily: F.anton, fontSize: (low ? 64 : 44) * k, color: low ? C.red : C.mute, fontVariant: ['tabular-nums'], transform: [{ scale: tick }] }}>{sec}</Animated.Text>
+      <Animated.Text style={{ position: 'absolute', top: 24, alignSelf: 'center', ...anton((low ? 64 : 44) * k), color: low ? C.red : C.mute, fontVariant: ['tabular-nums'], transform: [{ scale: tick }] }}>{sec}</Animated.Text>
       <Animated.View style={{ position: 'absolute', right: 22 + ins.right, top: 30, height: 48, paddingLeft: 12, paddingRight: 16, borderRadius: 24, backgroundColor: C.ink2, flexDirection: 'row', alignItems: 'center', gap: 8, transform: [{ scale: bump }] }}>
         <Icon name="tick" color={C.green} width={4} />
-        <Text style={{ fontFamily: F.anton, fontSize: 28, color: C.cream, fontVariant: ['tabular-nums'] }}>{score}</Text>
+        <Text style={{ ...anton(28), color: C.cream, fontVariant: ['tabular-nums'] }}>{score}</Text>
       </Animated.View>
 
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 96 * k, paddingBottom: 44, paddingHorizontal: width * 0.1 }}>
         <Animated.View style={{ opacity: wordV.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 1, 1] }), transform: [{ translateY: mix(wordV, 70, 0) }, { scale: mix(wordV, 0.7, 1) }] }}>
-          <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.3} style={{ fontFamily: F.anton, fontSize: 132 * k, lineHeight: 136 * k, color: C.cream, textTransform: 'uppercase', textAlign: 'center' }}>{word}</Text>
+          <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.3} style={{ ...anton(132 * k, 136 * k), color: C.cream, textTransform: 'uppercase', textAlign: 'center' }}>{word}</Text>
         </Animated.View>
       </View>
       {hint ? <Text style={{ position: 'absolute', bottom: 16, alignSelf: 'center', fontFamily: F.b7, fontSize: 15, color: 'rgba(255,244,220,0.4)' }}>Tilt down: got it · Tilt up: pass</Text> : null}
@@ -280,14 +280,14 @@ export function Play() {
         <Animated.View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, overflow: 'hidden', opacity: floodOp, alignItems: 'center', justifyContent: 'center' }}>
           <Animated.View style={{ position: 'absolute', width: D, height: D, borderRadius: D / 2, left: width / 2 - D / 2, top: cy - D / 2, backgroundColor: FLASH_BG[flash.kind], transform: [{ scale: flood }] }} />
           <Animated.View style={{ width: '86%', opacity: slam.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 1, 1] }), transform: [{ scale: mix(slam, 2.2, 1) }, { rotate: slam.interpolate({ inputRange: [0, 1], outputRange: ['-6deg', '0deg'] }) }] }}>
-            <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontFamily: F.anton, fontSize: 200 * k, lineHeight: 210 * k, color: flash.kind === 'time' ? C.cream : C.ink, textTransform: 'uppercase', textAlign: 'center' }}>{flash.text}</Text>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ ...anton(200 * k, 210 * k), color: flash.kind === 'time' ? C.cream : C.ink, textTransform: 'uppercase', textAlign: 'center' }}>{flash.text}</Text>
           </Animated.View>
         </Animated.View>
       ) : null}
 
       {paused ? (
         <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-          <Text style={{ fontFamily: F.anton, fontSize: 70 * k, color: C.cream, textTransform: 'uppercase' }}>Paused</Text>
+          <Text style={{ ...anton(70 * k), color: C.cream, textTransform: 'uppercase' }}>Paused</Text>
           <View style={{ flexDirection: 'row', gap: 14 }}>
             <Btn label="Keep going" onPress={resume} />
             <Btn label="End round" flat bg={C.ink2} fg={C.cream} onPress={() => { g.paused = false; setPaused(false); abandonFeature('fh-play'); finish(); }} />
@@ -326,7 +326,7 @@ export function Results() {
     <View style={{ flex: 1, backgroundColor: C.ink, flexDirection: 'row', gap: 30, paddingTop: 24, paddingBottom: 22 + ins.bottom, paddingLeft: 56 + ins.left, paddingRight: 40 + ins.right }}>
       <Animated.View style={{ width: 270 * k, justifyContent: 'center', opacity: rise }}>
         <Animated.View style={{ alignSelf: 'flex-start', transform: [{ scale: land }] }}>
-          <Pop text={String(n)} shadow={C.pink} d={7} style={{ fontFamily: F.shri, fontSize: 180 * k, lineHeight: 190 * k, color: C.gold, fontVariant: ['tabular-nums'] }} />
+          <Pop text={String(n)} shadow={C.pink} d={7} style={{ ...shri(180 * k, 190 * k), color: C.gold, fontVariant: ['tabular-nums'] }} />
         </Animated.View>
         <Text style={{ fontFamily: F.b8, fontSize: 17, color: C.cream, marginTop: 6 }}>{results.length ? `${got} right, ${results.length - got} passed` : 'No cards played'}</Text>
         <Text style={{ fontFamily: F.b6, fontSize: 15, lineHeight: 20, color: C.mute, marginTop: 4 }}>{verdict(got)}</Text>
