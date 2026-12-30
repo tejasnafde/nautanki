@@ -26,8 +26,8 @@ Nothing has been sent to store review. That needs the owner's go.
 ## Done
 
 - **Android bundle.** Commit `ace7472`, run 52602201142: versionCode 3, signed on the Mac with
-  `scripts/sign-aab.sh`, `greenlight playscan` 0 warnings, uploaded to the Play internal track as a DRAFT
-  release "3 (0.1.0)". Not rolled out. Still current: `main` has only lockfile, docs and screenshot commits
+  `scripts/sign-aab.sh`, `greenlight playscan` 0 warnings, uploaded to the Play internal track.
+  Released to internal testers on 2026-12-30 (see "Play internal testing" below). Still current: `main` has only lockfile, docs and screenshot commits
   after `ace7472`, and the telemetry and consent commits (`ef051a2`, `9f52272`) are inside it. No
   versionCode 4 is needed.
 - **iPhone build.** Commit `d9cdbeb`, run 52608090071: 0.1.0 build 1 is `VALID` in TestFlight
@@ -40,11 +40,19 @@ Nothing has been sent to store review. That needs the owner's go.
   graphic and 8 phone screenshots (order: home, 10 but, play, peek, reveal, decks, results, talk; home,
   decks, play and results are the versionCode 3 retakes). The dashboard shows 10 of 11 setup tasks done;
   the one left is the content rating.
+- **Play internal testing.** Release "3 (0.1.0)" is live for internal testers since 2026-12-30, with the
+  owner's yes. Only the tester list "Core" is ticked. Join link:
+  https://play.google.com/apps/internaltest/4701637279913920270 . This build shows REAL ads: never tap one.
+  The owner's account is a Play licence tester, so a purchase there is a free test order. Until the app is
+  reviewed, testers see the name "app.tn07.nautanki (unreviewed)". No other track has a release, and
+  nothing was sent for review.
 - **Play product.** `nautanki_remove_ads` has one purchase option, `lifetime`, and it is ACTIVE in 174
   countries (INR 99.00, USD 2.99, GBP 2.99, EUR 2.99, CAD 3.99, AUD 4.99, AED 12.99, JPY 540).
 - **App Store.** Name, subtitle, description, keywords, promotional text, support URL, privacy URL, category
   Games, age rating answers (17+), review contact and notes, app price schedule, purchase name, description
   and prices. App Privacy answers are saved but not published.
+- **Apple agreements.** The Paid Apps Agreement, bank account and tax form are active since 2026-12-25
+  (INFRA.md, Radix iOS section). They do not block the purchase.
 - **GitHub `release` environment.** `can_admins_bypass` is false (set and read back 2026-12-30), `main`
   only, one required reviewer. Six iOS secrets, unchanged.
 - **Checked on the Galaxy M30s (Android 11), test-ads APK of versionCode 3, 2026-12-30.** All three games,
@@ -65,16 +73,12 @@ Nothing has been sent to store review. That needs the owner's go.
 - Anything on a real iPhone. The iPhone build has only been compiled, signed and accepted by Apple.
   The iPad check (`docs/ipad-hand-check.md`) covers iPhone-size mode only; vibration and iPhone screen
   sizes stay untested.
-- Paid Apps Agreement: unsigned on 2026-12-17, not read since (the API does not show it and the browser
-  is not signed in to App Store Connect).
 
 ## Missing before a review could be sent
 
 Play:
 
 - Content rating (IARC): the owner, by hand.
-- Internal track: no tester list is ticked, and the draft release is not rolled out. Both wait for the
-  owner's yes.
 - The listing's Review step has "Label assets as created or edited using AI" selected, but no single
   asset is labelled. The icon and feature graphic are drawn by `scripts/gen-icon.mjs`. Whether to label
   them is the owner's declaration.
@@ -90,7 +94,6 @@ App Store:
 - The purchase's review screenshot. `nautanki_remove_ads` is `MISSING_METADATA` until it has one.
 - Build 1 is not attached to version 0.1.0.
 - App Privacy: Publish.
-- Paid Apps Agreement must be active or the purchase cannot be sold.
 - Korea: no GRAC classification number. Only needed if the game is sold in Korea; otherwise remove
   Korea from availability.
 

@@ -2,8 +2,8 @@
 # Text is matched as a whole-string regex, case does not matter. Screenshots land in the folder maestro runs in.
 appId: app.tn07.nautanki
 ---
-- launchApp:
-    clearState: true
+# No launchApp: the workflow starts the app with simctl first (much faster on a slow runner), on a
+# simulator that has never run it, so the state is clean.
 - extendedWaitUntil:
     visible: "Party games on one phone"
     timeout: 300000
@@ -27,16 +27,10 @@ appId: app.tn07.nautanki
 - extendedWaitUntil:
     visible: "Got it"
     timeout: 20000
-- repeat:
-    times: 4
-    commands:
-      - tapOn: "Got it"
-      - waitForAnimationToEnd:
-          timeout: 1500
-- tapOn: "Pass"
-- waitForAnimationToEnd:
-    timeout: 1500
+# Few taps: each one is slow on the runner and the round has a timer.
 - tapOn: "Got it"
+- tapOn: "Got it"
+- tapOn: "Pass"
 - waitForAnimationToEnd:
     timeout: 2500
 - takeScreenshot: 3-play-land
