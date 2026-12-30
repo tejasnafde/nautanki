@@ -6,6 +6,7 @@ const { join } = require('node:path');
 const android = existsSync(join(__dirname, 'google-services.json'));
 const ios = existsSync(join(__dirname, 'GoogleService-Info.plist'));
 const firebase = android || ios;
+const SHOTS = process.env.APP_SHOTS === '1';
 
 const PLUGINS = [
   // Firebase's native code is always linked, so these two apply with or without the config files.
@@ -23,5 +24,6 @@ module.exports = ({ config }) => ({
   android: { ...config.android, ...(android ? { googleServicesFile: './google-services.json' } : {}) },
   ios: { ...config.ios, ...(ios ? { googleServicesFile: './GoogleService-Info.plist' } : {}) },
   // APP_TEST_TOOLS=1 adds the test crash row to a build that is not for release. Never set it for a store build.
-  extra: { ...config.extra, firebase, testTools: process.env.APP_TEST_TOOLS === '1' },
+  // APP_SHOTS=1 is for the simulator screenshot build only: no ads, no consent form, no telemetry.
+  extra: { ...config.extra, firebase: firebase && !SHOTS, testTools: process.env.APP_TEST_TOOLS === '1', shots: SHOTS },
 });

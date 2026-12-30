@@ -3,7 +3,7 @@
 // Nothing is requested before Google's consent form allows it.
 import { Platform } from 'react-native';
 import { track } from './events';
-import { TEST_TOOLS, setTelemetryConsent } from './telemetry';
+import { SHOTS, TEST_TOOLS, setTelemetryConsent } from './telemetry';
 
 // Our interstitial units (AdMob apps "Nautanki", unit "nautanki-interstitial-after-round"). A development
 // build, and a test build made with APP_TEST_TOOLS=1, use Google's test units, so nobody taps a real ad while testing.
@@ -51,7 +51,8 @@ function preload(): void {
 
 /** Asks for consent where the law needs it, then starts the SDK. Once per app start. */
 export async function initAds(): Promise<void> {
-  if (started || Platform.OS === 'web') return;
+  // The screenshot build asks for no consent and loads no ad.
+  if (started || Platform.OS === 'web' || SHOTS) return;
   started = true;
   try {
     // Lazy, so a build without the native module still runs.

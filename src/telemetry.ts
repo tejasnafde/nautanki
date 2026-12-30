@@ -17,9 +17,11 @@ interface Hermes {
   enablePromiseRejectionTracker?: (o: { allRejections: boolean; onUnhandled: (id: number, err: unknown) => void }) => void;
 }
 
-const extra = (Constants.expoConfig?.extra ?? {}) as { firebase?: boolean; testTools?: boolean };
+const extra = (Constants.expoConfig?.extra ?? {}) as { firebase?: boolean; testTools?: boolean; shots?: boolean };
 /** True only in a build made with APP_TEST_TOOLS=1. Shows the test crash row in Settings. */
 export const TEST_TOOLS = extra.testTools === true;
+/** The simulator screenshot build (APP_SHOTS=1). Never true in a store build. */
+export const SHOTS = extra.shots === true;
 
 /**
  * true: where Google's consent form applies (EEA, UK, Switzerland), Analytics and Crashlytics stay off until
