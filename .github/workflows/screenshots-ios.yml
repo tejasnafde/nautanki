@@ -12,8 +12,13 @@ on:
         type: choice
         default: macos-26
         options: [macos-26, macos-26-intel]
+      app_run:
+        description: "Skip the build: reuse the app from this earlier run id (same runner type, at most 7 days old)"
+        type: string
+        default: ""
 permissions:
   contents: read
+  actions: read # to fetch the app built by an earlier run
 env:
   APP_ID: app.tn07.nautanki
   FLOW: .maestro/shots.yaml
@@ -22,6 +27,7 @@ env:
 jobs:
   # Two jobs, so a failed screenshot flow can be rerun ("Re-run failed jobs") without another build.
   build:
+    if: inputs.app_run == ''
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 80
     env:
@@ -85,11 +91,13 @@ jobs:
           retention-days: 7
   shots:
     needs: build
+    if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ${{ inputs.runner }} # the same architecture as the build
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
-      MAESTRO_DRIVER_STARTUP_TIMEOUT: "240000"
+      # The Intel simulator needed about 4 minutes before the driver answered (2026-12-30); 240 s was too short.
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "900000"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,6 +106,8 @@ jobs:
         with:
           name: ios-simulator-app
           path: ${{ runner.temp }}/in
+          run-id: ${{ inputs.app_run || github.run_id }}
+          github-token: ${{ github.token }}
       - name: Pick a 6.9 inch iPhone
         run: |
           set -euo pipefail
