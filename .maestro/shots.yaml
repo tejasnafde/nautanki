@@ -6,7 +6,7 @@ appId: app.tn07.nautanki
     clearState: true
 - extendedWaitUntil:
     visible: "Party games on one phone"
-    timeout: 120000
+    timeout: 300000
 - tapOn:
     text: "Dismiss"
     optional: true

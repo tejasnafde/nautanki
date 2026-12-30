@@ -139,6 +139,20 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
           xcrun simctl install "$UDID" "$APP"
+      # A plain launch without Maestro, kept as a picture and a short log. On 2026-12-30 the app stayed black
+      # under Maestro on the Intel runner; this shows whether the app itself draws.
+      - name: Plain launch check
+        run: |
+          mkdir -p "$RUNNER_TEMP/maestro-debug"
+          xcrun simctl launch "$UDID" "$APP_ID"
+          for t in 30 90 180; do
+            sleep $(( t == 30 ? 30 : t == 90 ? 60 : 90 ))
+            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/maestro-debug/plain-launch-${t}s.png" 2>/dev/null
+          done
+          xcrun simctl spawn "$UDID" log show --last 4m --style compact \
+            --predicate 'process == "Nautanki" AND (messageType == error OR messageType == fault OR senderImagePath CONTAINS[c] "React" OR senderImagePath CONTAINS[c] "hermes" OR senderImagePath CONTAINS[c] "Expo")' \
+            | grep -v -E 'libxpc|CoreTelephony|BoardServices|XCT' | cut -c1-300 | tail -80 || true
+          xcrun simctl terminate "$UDID" "$APP_ID" || true
       - name: Take the screenshots
         run: |
           set -euo pipefail
