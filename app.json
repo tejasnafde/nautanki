@@ -24,7 +24,7 @@
     },
     "ios": {
       "bundleIdentifier": "app.tn07.nautanki",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
