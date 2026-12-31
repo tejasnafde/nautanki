@@ -1,12 +1,28 @@
 # Store screenshots, part 2. Run by .github/workflows/screenshots-ios.yml, which starts the app first.
 # No launchApp here: a Maestro launch took 5 minutes on the slow runner. Text is a whole-string regex.
+# Every tap on a new screen has a long wait before it: a tap only looks for 17 seconds, and on the slow
+# runner one look at the screen can take longer than that (run 52910064846, 2026-12-31).
 appId: app.tn07.nautanki
 ---
 - extendedWaitUntil:
     visible: "Party games on one phone"
     timeout: 300000
 # He's a 10 but: one spin.
-- tapOn: ".*Spin a number.*"
+- tapOn:
+    text: ".*Spin a number.*"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Hold to spin"
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      visible: "Party games on one phone"
+    commands:
+      - tapOn: ".*Spin a number.*"
+- extendedWaitUntil:
+    visible: "Hold to spin"
+    timeout: 120000
 - longPressOn: "Hold to spin"
 - waitForAnimationToEnd:
     timeout: 5000
@@ -14,31 +30,60 @@ appId: app.tn07.nautanki
 - tapOn: "Back"
 - extendedWaitUntil:
     visible: "Party games on one phone"
-    timeout: 30000
+    timeout: 120000
 
 # Imposter: pass, talk, reveal.
-- tapOn: ".*Everyone knows the word.*"
-- tapOn: "Deal the words"
+- tapOn:
+    text: ".*Everyone knows the word.*"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "(?i)deal the words"
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      visible: "Party games on one phone"
+    commands:
+      - tapOn: ".*Everyone knows the word.*"
+- extendedWaitUntil:
+    visible: "(?i)deal the words"
+    timeout: 120000
+- tapOn: "(?i)deal the words"
+- extendedWaitUntil:
+    visible: "Hold to peek at your word"
+    timeout: 120000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 6-pass
 - repeat:
     times: 4
     commands:
+      - extendedWaitUntil:
+          visible: "Hold to peek at your word"
+          timeout: 120000
       - longPressOn: "Hold to peek at your word"
-      - tapOn: "Hidden. Pass it on|Everyone has seen it"
+      - extendedWaitUntil:
+          visible: "(?i)hidden. pass it on|everyone has seen it"
+          timeout: 120000
+      - tapOn: "(?i)hidden. pass it on|everyone has seen it"
 - extendedWaitUntil:
-    visible: "Time to vote"
-    timeout: 30000
+    visible: "(?i)time to vote"
+    timeout: 120000
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 7-talk
-- tapOn: "Time to vote"
-- tapOn: "Player 2"
-- tapOn: "Reveal.*"
+- tapOn: "(?i)time to vote"
 - extendedWaitUntil:
-    visible: "Play again"
-    timeout: 60000
+    visible: "Player 2"
+    timeout: 120000
+- tapOn: "Player 2"
+- extendedWaitUntil:
+    visible: "(?i)reveal.*"
+    timeout: 120000
+- tapOn: "(?i)reveal.*"
+- extendedWaitUntil:
+    visible: "(?i)play again"
+    timeout: 120000
 - waitForAnimationToEnd:
     timeout: 4000
 - takeScreenshot: 8-reveal

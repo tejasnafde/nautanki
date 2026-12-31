@@ -1,29 +1,50 @@
 # Store screenshots, part 4. Run by .github/workflows/screenshots-ios.yml, which starts the app first.
 # No launchApp here: a Maestro launch took 5 minutes on the slow runner. Text is a whole-string regex.
+# Every tap on a new screen has a long wait before it: a tap only looks for 17 seconds, and on the slow
+# runner one look at the screen can take longer than that (run 52910064846, 2026-12-31).
 appId: app.tn07.nautanki
 ---
 - extendedWaitUntil:
     visible: "Party games on one phone"
     timeout: 300000
 # Forehead round, sideways. Last, because the turn to landscape is the part most likely to stall a slow runner.
-- tapOn: ".*Friends give clues.*"
-- tapOn: "Pick all"
-# By position: the text match for this button aimed below it (2026-12-30).
+# The workflow also takes a picture every few seconds during this flow, so the round is on record even
+# when Maestro loses the simulator after the turn (it did in run 52767551749).
 - tapOn:
-    point: "50%,82%"
-- tapOn: "Start the round"
+    text: ".*Friends give clues.*"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Pick all"
+    timeout: 60000
+    optional: true
+- runFlow:
+    when:
+      visible: "Party games on one phone"
+    commands:
+      - tapOn: ".*Friends give clues.*"
+- extendedWaitUntil:
+    visible: "Pick all"
+    timeout: 120000
+- tapOn: "Pick all"
+- extendedWaitUntil:
+    visible: "(?i)start.*cards.*"
+    timeout: 120000
+- tapOn:
+    text: "(?i)start.*cards.*"
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "Start the round"
+    timeout: 120000
+- tapOn:
+    text: "Start the round"
+    waitToSettleTimeoutMs: 500
 - extendedWaitUntil:
     visible: "Got it"
-    timeout: 30000
-# Few taps: each one is slow on the runner and the round has a timer.
-- tapOn: "Got it"
-- tapOn: "Got it"
-- tapOn: "Pass"
-- waitForAnimationToEnd:
-    timeout: 2500
+    timeout: 60000
+    optional: true
 - takeScreenshot: 3-play-land
 - extendedWaitUntil:
-    visible: "Next player"
+    visible: "(?i)next player"
     timeout: 180000
 - waitForAnimationToEnd:
     timeout: 3000

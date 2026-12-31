@@ -108,12 +108,18 @@ export function Btn({ label, onPress, bg = C.gold, fg = C.ink, disabled, flat, h
   );
 }
 
-/** Text with a hard offset shadow, drawn as a second copy so it is the same on both platforms. */
+/**
+ * Text with a hard offset shadow, drawn as a second copy so it is the same on both platforms.
+ * The copy sits in a moved box of the same size, so it is laid out exactly like the text above it. Placing
+ * the copy itself with left and right broke on iOS, where the display style carries padding and margins.
+ */
 export function Pop({ text, style, shadow, d = 4, fit }: { text: string; style: TextStyle; shadow: string; d?: number; fit?: boolean }) {
   const lines = fit ? { numberOfLines: 1, adjustsFontSizeToFit: true } : {};
   return (
     <View>
-      <Text {...lines} style={[style, { color: shadow, position: 'absolute', left: d, top: d, right: -d }]}>{text}</Text>
+      <View style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, transform: [{ translateX: d }, { translateY: d }] }}>
+        <Text {...lines} style={[style, { color: shadow }]}>{text}</Text>
+      </View>
       <Text {...lines} style={style}>{text}</Text>
     </View>
   );

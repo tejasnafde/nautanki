@@ -151,7 +151,7 @@ jobs:
       - name: Take the screenshots
         run: |
           set -uo pipefail
-          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/maestro-debug"
+          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/maestro-debug" "$RUNNER_TEMP/timeline"
           bad=""
           for f in "$GITHUB_WORKSPACE"/$FLOWS; do
             n=$(basename "$f" .yaml)
@@ -159,7 +159,13 @@ jobs:
             xcrun simctl launch "$UDID" "$APP_ID"
             sleep 45
             xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/maestro-debug/before-$n.png" 2>/dev/null || true
+            # A picture every few seconds beside the flow: the record when Maestro stalls, as it does
+            # on the turn to landscape. Sideways screens come out upright here; turn them with sips.
+            every=20; case "$n" in *forehead*) every=5 ;; esac
+            ( i=0; while :; do i=$((i+1)); xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/timeline/$n-$(printf %03d $i).png" >/dev/null 2>&1 || true; sleep "$every"; done ) &
+            loop=$!
             maestro --udid "$UDID" test "$f" --debug-output "$RUNNER_TEMP/maestro-debug/$n" --flatten-debug-output || bad="$bad $n"
+            kill "$loop" 2>/dev/null || true
           done
           # Maestro 2.14 saves takeScreenshot pictures inside the debug output, not in the working folder.
           find "$RUNNER_TEMP/maestro-debug" -path '*takeScreenshot*' -name '*.png' -exec cp {} "$RUNNER_TEMP/shots/" \;
@@ -180,5 +186,6 @@ jobs:
           path: |
             ${{ runner.temp }}/shots
             ${{ runner.temp }}/maestro-debug
+            ${{ runner.temp }}/timeline
           if-no-files-found: warn
           retention-days: 7
