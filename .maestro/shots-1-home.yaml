@@ -1,0 +1,20 @@
+# Store screenshots, part 1. Run by .github/workflows/screenshots-ios.yml, which starts the app first.
+# No launchApp here: a Maestro launch took 5 minutes on the slow runner. Text is a whole-string regex.
+appId: app.tn07.nautanki
+---
+- extendedWaitUntil:
+    visible: "Party games on one phone"
+    timeout: 300000
+- tapOn:
+    text: "Dismiss"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-home
+- tapOn: ".*Friends give clues.*"
+- tapOn: ".*Bollywood.*"
+- tapOn: ".*Cricket.*"
+- tapOn: ".*Food.*"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 2-decks

@@ -1,0 +1,21 @@
+# Store screenshots, part 3. Run by .github/workflows/screenshots-ios.yml, which starts the app first.
+# No launchApp here: a Maestro launch took 5 minutes on the slow runner. Text is a whole-string regex.
+appId: app.tn07.nautanki
+---
+- extendedWaitUntil:
+    visible: "Party games on one phone"
+    timeout: 300000
+# The purchase screen, only when the store gave a price. Without one the row is hidden and no picture is taken.
+- tapOn: "Settings"
+- extendedWaitUntil:
+    visible: "Remove ads forever.*"
+    timeout: 30000
+    optional: true
+- runFlow:
+    when:
+      visible: "Remove ads forever.*"
+    commands:
+      - tapOn: "Remove ads forever.*"
+      - waitForAnimationToEnd:
+          timeout: 4000
+      - takeScreenshot: 9-noads

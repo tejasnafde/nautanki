@@ -1,0 +1,44 @@
+# Store screenshots, part 2. Run by .github/workflows/screenshots-ios.yml, which starts the app first.
+# No launchApp here: a Maestro launch took 5 minutes on the slow runner. Text is a whole-string regex.
+appId: app.tn07.nautanki
+---
+- extendedWaitUntil:
+    visible: "Party games on one phone"
+    timeout: 300000
+# He's a 10 but: one spin.
+- tapOn: ".*Spin a number.*"
+- longPressOn: "Hold to spin"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 5-tenbut
+- tapOn: "Back"
+- extendedWaitUntil:
+    visible: "Party games on one phone"
+    timeout: 30000
+
+# Imposter: pass, talk, reveal.
+- tapOn: ".*Everyone knows the word.*"
+- tapOn: "Deal the words"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 6-pass
+- repeat:
+    times: 4
+    commands:
+      - longPressOn: "Hold to peek at your word"
+      - tapOn: "Hidden. Pass it on|Everyone has seen it"
+- extendedWaitUntil:
+    visible: "Time to vote"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 7-talk
+- tapOn: "Time to vote"
+- tapOn: "Player 2"
+- tapOn: "Reveal.*"
+- extendedWaitUntil:
+    visible: "Play again"
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 8-reveal

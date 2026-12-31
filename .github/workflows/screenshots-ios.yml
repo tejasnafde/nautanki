@@ -1,6 +1,6 @@
 # Takes the App Store screenshots on a simulator on GitHub's macOS runner. Start it by hand.
 # No signing and no release secrets: it builds for the simulator with APP_SHOTS=1 (no ads, no consent form,
-# no telemetry), runs .maestro/shots.yaml and uploads the pictures as an artifact.
+# no telemetry), runs the flows in .maestro/ and uploads the pictures as an artifact.
 # A stuck build ends itself after 60 minutes with a log.
 # To copy this to another app: docs/store/screenshots-ios.md.
 name: screenshots-ios
@@ -21,7 +21,7 @@ permissions:
   actions: read # to fetch the app built by an earlier run
 env:
   APP_ID: app.tn07.nautanki
-  FLOW: .maestro/shots.yaml
+  FLOWS: .maestro/shots-*.yaml # run in name order
   MAESTRO_VERSION: cli-2.14.0
   MAESTRO_SHA256: 8ec4d45b57d8fe1cabac5063fba93fe8badd1b0768a01918be2c192b28b96500
 jobs:
@@ -99,7 +99,7 @@ jobs:
     needs: build
     if: ${{ !cancelled() && (needs.build.result == 'success' || needs.build.result == 'skipped') }}
     runs-on: ${{ inputs.runner }} # the same architecture as the build
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       MAESTRO_CLI_NO_ANALYTICS: "1"
       # The Intel simulator needed about 4 minutes before the driver answered (2026-12-30); 240 s was too short.
@@ -145,21 +145,25 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
             --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
           xcrun simctl install "$UDID" "$APP"
-      # The app is started here and not by Maestro's launchApp. On the Intel runner (2026-12-30) the app drew
-      # in under 30 seconds this way, but needed about 5 minutes when Maestro reinstalled and launched it.
-      # The picture is kept with the debug output as proof that the app drew before the flow began.
-      - name: Launch the app
-        run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/maestro-debug"
-          xcrun simctl launch "$UDID" "$APP_ID"
-          sleep 45
-          xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/maestro-debug/plain-launch.png"
+      # One Maestro run per flow file, each on a freshly started app, so a stalled flow does not lose the others.
+      # The app is started with simctl and not by Maestro's launchApp: on the Intel runner (2026-12-30) the app
+      # drew in under 30 seconds this way, but needed about 5 minutes when Maestro reinstalled and launched it.
       - name: Take the screenshots
         run: |
-          set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/shots" && cd "$RUNNER_TEMP/shots"
-          maestro --udid "$UDID" test "$GITHUB_WORKSPACE/$FLOW" --debug-output "$RUNNER_TEMP/maestro-debug" --flatten-debug-output
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/shots" "$RUNNER_TEMP/maestro-debug"
+          bad=""
+          for f in "$GITHUB_WORKSPACE"/$FLOWS; do
+            n=$(basename "$f" .yaml)
+            xcrun simctl terminate "$UDID" "$APP_ID" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$APP_ID"
+            sleep 45
+            xcrun simctl io "$UDID" screenshot "$RUNNER_TEMP/maestro-debug/before-$n.png" 2>/dev/null || true
+            maestro --udid "$UDID" test "$f" --debug-output "$RUNNER_TEMP/maestro-debug/$n" --flatten-debug-output || bad="$bad $n"
+          done
+          # Maestro 2.14 saves takeScreenshot pictures inside the debug output, not in the working folder.
+          find "$RUNNER_TEMP/maestro-debug" -path '*takeScreenshot*' -name '*.png' -exec cp {} "$RUNNER_TEMP/shots/" \;
+          if [ -n "$bad" ]; then echo "failed flows:$bad"; exit 1; fi
       # Printed so a wrong size or a sideways screen that came out upright is seen in the log.
       - name: Check the sizes
         if: always()
