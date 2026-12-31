@@ -51,6 +51,10 @@ Known gap: the Firebase plist is in the build, so native Firebase Analytics stil
   workflow copies them to `shots/`.
 - **Sideways screens.** Once the screen has turned, Maestro found no element by text. It can still take
   pictures and tap points, so the Forehead flow does that blind and the good pictures are picked by eye.
+- **A turned picture keeps its old rotation tag.** `sips -r 270` turns the pixels, but the PNG still
+  says "rotate me" (eXIf and XMP text chunks). App Store Connect obeys it and shows the picture upright
+  again, sideways content and all. `scripts/png-strip-meta.py` drops those chunks; the workflow runs it
+  after `sips`. Found by hand on 2027-01-01; the workflow step is untested until the next run.
 - **"Re-run failed jobs" uses the old workflow file.** After a fix, start a new run with `app_run`.
 - **Fonts.** Check display fonts at full size on iPhone. iOS cuts glyphs at the text box and places a
   tight line higher than Android does (`src/theme.ts`, `anton` and `shri`).

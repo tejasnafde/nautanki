@@ -1,6 +1,6 @@
 # Release state: Nautanki 0.1.0 (Android versionCode 3, iPhone build 2)
 
-Updated 2026-12-31. Read this first when you pick the release up again.
+Updated 2027-01-01. Read this first when you pick the release up again.
 Nothing has been sent to store review. That needs the owner's go.
 
 ## Facts
@@ -35,9 +35,8 @@ Nothing has been sent to store review. That needs the owner's go.
   owner's yes: group "Nautanki testers", one tester, no public link. Approved 2026-12-31; build 1 is in
   external testing. Build 1 has a display fault on iPhone: the tops of the big titles are cut.
 - **iPhone build 2.** Commit `a35650d`, run 52935653417 (2026-12-31): 0.1.0 build 2 is `VALID` in
-  TestFlight and ready for internal testers. It has the display fixes below. For outside testers it is
-  "ready for beta submission": it needs its own beta review submission and must be added to the group.
-  Not submitted; that waits for the owner's word.
+  TestFlight. It has the display fixes below. With the owner's yes it was added to the outside testers'
+  group and sent for beta review on 2026-12-31; it is approved and in external testing.
 - **iPhone display fixes (2026-12-31).** All in two shared places, checked in simulator pictures only.
   `anton()` and `shri()` in `src/theme.ts`: iOS cuts glyphs at the text box, and takes a short line height
   off the top only, so the display fonts were cut and sat higher than on Android. `Pop` in `src/ui.tsx`:
@@ -95,11 +94,13 @@ Play:
 
 App Store:
 
-- Screenshots: none uploaded yet. They are made on GitHub by `.github/workflows/screenshots-ios.yml`
-  (see `docs/store/screenshots-ios.md`), 1320 x 2868, from a build with no ads and no consent form.
-  The coordinator sees the final set before anything is uploaded as a draft.
+- Screenshots: seven uploaded as a draft on 2027-01-01 to the 6.9 inch iPhone set, all `COMPLETE`
+  (order: home, 10 but, Forehead card sideways, pass, reveal, decks, talk). The files are in
+  `docs/store/shots-ios/`. They are made on GitHub by `.github/workflows/screenshots-ios.yml` (see
+  `docs/store/screenshots-ios.md`), from a build with no ads and no consent form. Not submitted.
 - The purchase's review screenshot. `nautanki_remove_ads` is `MISSING_METADATA` until it has one. The
-  workflow makes it (`9-noads.png`, with the simulator store's own price); not uploaded yet.
+  workflow makes it (`9-noads.png`, with the simulator store's own price); the file is
+  `docs/store/shots-ios/9-noads.png`, not uploaded yet.
 - No build is attached to version 0.1.0. Attach build 2, not build 1.
 - App Privacy: Publish.
 - Korea: no GRAC classification number. Only needed if the game is sold in Korea; otherwise remove

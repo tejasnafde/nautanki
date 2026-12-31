@@ -170,7 +170,11 @@ jobs:
           # Maestro 2.14 saves takeScreenshot pictures inside the debug output, not in the working folder.
           find "$RUNNER_TEMP/maestro-debug" -path '*takeScreenshot*' -name '*.png' -exec cp {} "$RUNNER_TEMP/shots/" \;
           # A sideways screen is saved upright. Flows name those pictures "-land-" and they are turned here.
-          for p in "$RUNNER_TEMP"/shots/*-land-*.png; do [ -f "$p" ] && sips -r 270 "$p" >/dev/null; done
+          # sips turns the pixels but keeps the old rotation tag, and App Store Connect obeys the tag and
+          # turns the picture back. The script drops the tag (eXIf and text chunks).
+          for p in "$RUNNER_TEMP"/shots/*-land-*.png; do
+            [ -f "$p" ] && sips -r 270 "$p" >/dev/null && python3 -I "$GITHUB_WORKSPACE/scripts/png-strip-meta.py" "$p" "$p"
+          done
           if [ -n "$bad" ]; then echo "failed flows:$bad"; exit 1; fi
       # Printed so a wrong size or a sideways screen that came out upright is seen in the log.
       - name: Check the sizes
