@@ -1,6 +1,6 @@
-# Release state: Nautanki 0.1.0 (Android versionCode 3, iPhone build 1)
+# Release state: Nautanki 0.1.0 (Android versionCode 3, iPhone build 2)
 
-Updated 2026-12-30. Read this first when you pick the release up again.
+Updated 2026-12-31. Read this first when you pick the release up again.
 Nothing has been sent to store review. That needs the owner's go.
 
 ## Facts
@@ -32,7 +32,16 @@ Nothing has been sent to store review. That needs the owner's go.
   versionCode 4 is needed.
 - **iPhone build.** Commit `d9cdbeb`, run 52608090071: 0.1.0 build 1 is `VALID` in TestFlight
   (expires 2027-03-29, minimum iOS 16.4). Sent for Apple's external beta review on 2026-12-30 with the
-  owner's yes: group "Nautanki testers", one tester, no public link.
+  owner's yes: group "Nautanki testers", one tester, no public link. Approved 2026-12-31; build 1 is in
+  external testing. Build 1 has a display fault on iPhone: the tops of the big titles are cut.
+- **iPhone build 2.** Commit `a35650d`, run 52935653417 (2026-12-31): 0.1.0 build 2 is `VALID` in
+  TestFlight and ready for internal testers. It has the display fixes below. For outside testers it is
+  "ready for beta submission": it needs its own beta review submission and must be added to the group.
+  Not submitted; that waits for the owner's word.
+- **iPhone display fixes (2026-12-31).** All in two shared places, checked in simulator pictures only.
+  `anton()` and `shri()` in `src/theme.ts`: iOS cuts glyphs at the text box, and takes a short line height
+  off the top only, so the display fonts were cut and sat higher than on Android. `Pop` in `src/ui.tsx`:
+  the shadow copy is laid out in a moved box, not placed by its own offsets.
 - **Telemetry.** Firebase Analytics and Crashlytics with a typed event list, error boundaries (root and one
   per game), consent gating in the EEA, UK and Switzerland (`WAIT_FOR_CONSENT` in `src/telemetry.ts`).
 - **Play.** Declarations, data safety (with crash logs), store settings, product and prices. Listing saved
@@ -86,13 +95,12 @@ Play:
 
 App Store:
 
-- Screenshots: none uploaded, for any size. One iPhone set is required (6.9 inch: 1320 x 2868 or
-  1290 x 2796, landscape allowed). No real iPhone screenshots exist. The iPad cannot make them: in
-  iPhone-size mode it saves an iPad-size picture with black bars. Ways without a simulator on this Mac:
-  a simulator on the GitHub macOS runner (a new workflow, about one run), or a borrowed iPhone with
-  TestFlight.
-- The purchase's review screenshot. `nautanki_remove_ads` is `MISSING_METADATA` until it has one.
-- Build 1 is not attached to version 0.1.0.
+- Screenshots: none uploaded yet. They are made on GitHub by `.github/workflows/screenshots-ios.yml`
+  (see `docs/store/screenshots-ios.md`), 1320 x 2868, from a build with no ads and no consent form.
+  The coordinator sees the final set before anything is uploaded as a draft.
+- The purchase's review screenshot. `nautanki_remove_ads` is `MISSING_METADATA` until it has one. The
+  workflow makes it (`9-noads.png`, with the simulator store's own price); not uploaded yet.
+- No build is attached to version 0.1.0. Attach build 2, not build 1.
 - App Privacy: Publish.
 - Korea: no GRAC classification number. Only needed if the game is sold in Korea; otherwise remove
   Korea from availability.
@@ -139,3 +147,12 @@ What a copy needs:
 - `ios.config.usesNonExemptEncryption: false` in `app.json`, so Apple asks no export question per build.
 - The upload warns that from April 2027 Apple wants the iOS 27 SDK. Move the runner image before then.
 - The iPhone workflow sets no `APP_TEST_TOOLS`, so a TestFlight build shows REAL ads. Never tap one.
+
+## For the next build
+
+- Forehead results with no card answered said "No cards played" and "The round ended before the first
+  card", also when a card had been on screen for the whole round. Words corrected on `main` on 2026-12-31
+  (both platforms); not in Android versionCode 3 or iPhone build 2.
+- To check by hand on an iPhone: on first run, dismiss the tip on Home, then tap the Forehead card. In the
+  simulator, driven by Maestro, that tap left the card pressed and opened nothing, twice. In later launches
+  the same tap worked. Not known whether a finger does the same.

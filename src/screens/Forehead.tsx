@@ -328,7 +328,7 @@ export function Results() {
         <Animated.View style={{ alignSelf: 'flex-start', transform: [{ scale: land }] }}>
           <Pop text={String(n)} shadow={C.pink} d={7} style={{ ...shri(180 * k, 190 * k), color: C.gold, fontVariant: ['tabular-nums'] }} />
         </Animated.View>
-        <Text style={{ fontFamily: F.b8, fontSize: 17, color: C.cream, marginTop: 6 }}>{results.length ? `${got} right, ${results.length - got} passed` : 'No cards played'}</Text>
+        <Text style={{ fontFamily: F.b8, fontSize: 17, color: C.cream, marginTop: 6 }}>{results.length ? `${got} right, ${results.length - got} passed` : 'No cards answered'}</Text>
         <Text style={{ fontFamily: F.b6, fontSize: 15, lineHeight: 20, color: C.mute, marginTop: 4 }}>{verdict(got)}</Text>
       </Animated.View>
       <View style={{ flex: 1 }}>
@@ -339,7 +339,7 @@ export function Results() {
                 <Text style={{ fontFamily: F.b8, fontSize: 15, color: ok ? C.ink : 'rgba(255,244,220,0.5)', textDecorationLine: ok ? 'none' : 'line-through' }}>{w}</Text>
               </View>
             </Rise>
-          )) : <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>The round ended before the first card.</Text>}
+          )) : <Text style={{ fontFamily: F.b7, fontSize: 15, color: C.mute }}>The round ended before any card got a tilt.</Text>}
         </ScrollView>
         <Rise i={5} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingBottom: 6 }}>
           <Btn label="Next player" height={60} size={24} style={{ flex: 1 }} onPress={next} />

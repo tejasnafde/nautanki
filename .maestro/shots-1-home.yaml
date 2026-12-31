@@ -13,24 +13,5 @@ appId: app.tn07.nautanki
 - waitForAnimationToEnd:
     timeout: 3000
 - takeScreenshot: 1-home
-- tapOn:
-    text: ".*Friends give clues.*"
-    retryTapIfNoChange: true
-- extendedWaitUntil:
-    visible: "Pick all"
-    timeout: 60000
-    optional: true
-- runFlow:
-    when:
-      visible: "Party games on one phone"
-    commands:
-      - tapOn: ".*Friends give clues.*"
-- extendedWaitUntil:
-    visible: "Pick all"
-    timeout: 120000
-- tapOn: "(?i).*bollywood.*"
-- tapOn: "(?i).*cricket.*"
-- tapOn: "(?i).*food.*"
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: 2-decks
+# The decks picture is taken in part 4. Here, right after the tip is dismissed, the tap on the Forehead card
+# left the card pressed and opened nothing, twice (runs 52910064846 and 52923012845); cause not found.

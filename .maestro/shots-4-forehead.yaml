@@ -25,6 +25,19 @@ appId: app.tn07.nautanki
 - extendedWaitUntil:
     visible: "Pick all"
     timeout: 120000
+# Decks picture first, with three decks picked. Optional taps: a miss must not cost the round pictures.
+- tapOn:
+    text: "(?i).*bollywood.*"
+    optional: true
+- tapOn:
+    text: "(?i).*cricket.*"
+    optional: true
+- tapOn:
+    text: "(?i).*food.*"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 2-decks
 - tapOn: "Pick all"
 - extendedWaitUntil:
     visible: "(?i)start.*cards.*"
@@ -38,14 +51,32 @@ appId: app.tn07.nautanki
 - tapOn:
     text: "Start the round"
     waitToSettleTimeoutMs: 500
-- extendedWaitUntil:
-    visible: "Got it"
-    timeout: 60000
-    optional: true
-- takeScreenshot: 3-play-land
-- extendedWaitUntil:
-    visible: "(?i)next player"
-    timeout: 180000
-- waitForAnimationToEnd:
-    timeout: 3000
-- takeScreenshot: 4-results-land
+# Sideways from here. Maestro finds no element by text once the screen has turned (run 52923012845), but it
+# can still take pictures and tap points. So: pictures in a row, with a tap between them on each edge. The
+# Got it and Pass zones are the left and right fifths of the sideways screen; two of the four points land on
+# them whichever way Maestro counts the axes, and the other two hit nothing. The round is 60 seconds and each
+# command takes several seconds here, so the last pictures show the results. Pick the good ones by eye.
+- takeScreenshot: 3-land-01
+- tapOn:
+    point: "89%,60%"
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: 3-land-02
+- tapOn:
+    point: "50%,89%"
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: 3-land-03
+- tapOn:
+    point: "11%,60%"
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: 3-land-04
+- tapOn:
+    point: "50%,11%"
+    waitToSettleTimeoutMs: 500
+- takeScreenshot: 3-land-05
+- takeScreenshot: 3-land-06
+- takeScreenshot: 3-land-07
+- takeScreenshot: 3-land-08
+- takeScreenshot: 3-land-09
+- takeScreenshot: 3-land-10
+- takeScreenshot: 3-land-11
+- takeScreenshot: 3-land-12
